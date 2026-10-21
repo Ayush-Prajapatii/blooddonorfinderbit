@@ -1,6 +1,6 @@
 // Blood Donor Finder — frontend application logic
 // Keep the Apps Script URL in sync with the deployed Google Apps Script web app.
-const NODE_API_URL = "http://localhost:3000";
+const NODE_API_URL = "https://blooddonorfinderbit.onrender.com";
 
 const APPS_SCRIPT_URL =
   "https://script.google.com/macros/s/AKfycbwExlMBAGM9PrCtF8-gtuKSHhBoO_yiIQu-awFa-kMORe0t2fOs_gxatIaQouH-dp8P/exec";
