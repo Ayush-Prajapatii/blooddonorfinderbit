@@ -4,15 +4,6 @@ const { google } = require("googleapis");
 const path = require("path");
 require("dotenv").config();
 
-const nodemailer = require("nodemailer");
-
-const mailer = nodemailer.createTransport({
-    service: "gmail",
-    auth: {
-        user: process.env.GMAIL_USER,
-        pass: process.env.GMAIL_APP_PASSWORD
-    }
-});
 
 const app = express();
 app.use(cors({
@@ -134,34 +125,59 @@ function publicDonor(donor) {
 }
 
 
+
 async function sendEmailSafely({ to, subject, text }) {
     if (!to) {
         console.warn("[EMAIL SKIPPED] No recipient address provided.");
         return false;
     }
 
+    const apiKey = process.env.RESEND_API_KEY;
+
+    if (!apiKey) {
+        console.error("[EMAIL FAILED] RESEND_API_KEY is missing.");
+        return false;
+    }
+
     try {
-        await mailer.sendMail({
-            from: `"Blood Donor Finder" <${process.env.GMAIL_USER}>`,
-            to,
-            subject,
-            text
+        const response = await fetch("https://api.resend.com/emails", {
+            method: "POST",
+            headers: {
+                Authorization: `Bearer ${apiKey}`,
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                from: "Blood Donor Finder <onboarding@resend.dev>",
+                to: [to],
+                subject,
+                text
+            })
         });
 
-        console.log(`[EMAIL SENT] ${subject} -> ${to}`);
+        const result = await response.json().catch(() => ({}));
+
+        if (!response.ok) {
+            console.error("[EMAIL FAILED]", {
+                status: response.status,
+                message: result.message || result.error || "Resend API request failed"
+            });
+            return false;
+        }
+
+        console.log("[EMAIL ACCEPTED BY RESEND]", {
+            subject,
+            emailId: result.id
+        });
+
         return true;
     } catch (error) {
-        // Do not log passwords or other credentials.
         console.error("[EMAIL FAILED]", {
-            recipient: to,
-            subject,
-            code: error.code || "UNKNOWN",
             message: error.message
         });
-
         return false;
     }
 }
+
 
 function emailConsentIsTrue(value) {
     return value === true ||
@@ -555,40 +571,45 @@ app.post("/api/emergency-requests", async (req, res) => {
 });
 
 
+
 app.post("/api/test-email", async (req, res) => {
     try {
-        if (
-            !process.env.GMAIL_USER ||
-            !process.env.GMAIL_APP_PASSWORD
-        ) {
+        const recipient = process.env.GMAIL_USER;
+
+        if (!recipient) {
             return res.status(500).json({
                 success: false,
-                error: "Gmail environment variables are missing."
+                error: "GMAIL_USER is missing from environment variables."
             });
         }
 
-        await mailer.sendMail({
-            from: `"Blood Donor Finder" <${process.env.GMAIL_USER}>`,
-            to: process.env.GMAIL_USER,
-            subject: "Blood Donor Finder - Email Test",
-            text: "Success! Your Node.js backend can send email."
+        const sent = await sendEmailSafely({
+            to: recipient,
+            subject: "Blood Donor Finder - Resend Email Test",
+            text: "Success! Your backend can send email through the Resend API."
         });
 
-        res.json({
+        if (!sent) {
+            return res.status(502).json({
+                success: false,
+                error: "Resend could not send the test email. Check Render logs."
+            });
+        }
+
+        return res.json({
             success: true,
-            message: "Test email sent to your project Gmail account."
+            message: "Resend accepted the test email request."
         });
     } catch (error) {
-        console.error("Email test failed:", error);
+        console.error("[EMAIL TEST FAILED]", error.message);
 
-        res.status(500).json({
+        return res.status(500).json({
             success: false,
-            error: error.message,
-            code: error.code,
-            responseCode: error.responseCode
+            error: "Unable to test email right now."
         });
     }
 });
+
 
 
 app.listen(PORT, () => {
