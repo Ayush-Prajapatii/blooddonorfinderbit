@@ -36,14 +36,29 @@ const SPREADSHEET_ID = process.env.SPREADSHEET_ID;
 const DONORS_SHEET = "Donors";
 const EMERGENCY_SHEET = "EmergencyRequests";
 
-async function getSheetsClient() {
-    const auth = new google.auth.GoogleAuth({
-        keyFile: path.join(__dirname, "credentials.json"),
-        scopes: [
-            "https://www.googleapis.com/auth/spreadsheets"
-        ]
-    });
 
+async function getSheetsClient() {
+    let authOptions;
+
+    if (process.env.GOOGLE_SERVICE_ACCOUNT_JSON) {
+        authOptions = {
+            credentials: JSON.parse(
+                process.env.GOOGLE_SERVICE_ACCOUNT_JSON
+            ),
+            scopes: [
+                "https://www.googleapis.com/auth/spreadsheets"
+            ]
+        };
+    } else {
+        authOptions = {
+            keyFile: path.join(__dirname, "credentials.json"),
+            scopes: [
+                "https://www.googleapis.com/auth/spreadsheets"
+            ]
+        };
+    }
+
+    const auth = new google.auth.GoogleAuth(authOptions);
     const authClient = await auth.getClient();
 
     return google.sheets({
@@ -51,6 +66,7 @@ async function getSheetsClient() {
         auth: authClient
     });
 }
+
 
 async function getRows(sheets, sheetName) {
     const result = await sheets.spreadsheets.values.get({
