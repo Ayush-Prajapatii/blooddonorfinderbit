@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="theme-color" content="#f8fafc">
+
+    <title>My Dashboard | Blood Donor Finder</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/panel.css">
+
+    <script src="js/config.js"></script>
+    <script src="js/auth.js" defer></script>
+</head>
+
+<body class="dashboard-page">
+
+    <!-- TOP NAVIGATION -->
+    <header class="dashboard-topbar">
+        <a href="index.html" class="dashboard-brand">
+            <span class="brand-icon">♥</span>
+            <span>Blood Donor <strong>Finder</strong></span>
+        </a>
+
+        <div class="topbar-right">
+            <a href="index.html" class="topbar-home">Home</a>
+
+            <button id="logout" class="btn btn-secondary btn-small">
+                Sign out
+            </button>
+        </div>
+    </header>
+
+
+    <!-- MAIN DASHBOARD -->
+    <main id="dashboard-root" class="dashboard-container">
+
+        <!-- WELCOME SECTION -->
+        <section class="dashboard-welcome">
+
+            <div>
+                <span class="welcome-label">YOUR PERSONAL DASHBOARD</span>
+
+                <h1>
+                    Welcome back,
+                    <span id="account-name">Loading...</span>
+                </h1>
+
+                <p>
+                    Manage your profile, blood requests and donation activities.
+                </p>
+            </div>
+
+            <div class="welcome-decoration">
+                <span>♥</span>
+            </div>
+
+        </section>
+
+
+        <!-- NOTIFICATIONS / MESSAGES -->
+        <p id="form-message" class="form-message" aria-live="polite"></p>
+
+
+        <!-- ACCOUNT INFORMATION -->
+        <section class="dashboard-profile-card">
+
+            <div class="profile-avatar">♥</div>
+
+            <div class="profile-information">
+                <h2 id="profile-card-name">Loading account...</h2>
+
+                <p id="account-email" class="muted"></p>
+
+                <span id="account-role" class="role-badge">
+                    Account
+                </span>
+            </div>
+
+            <a href="#profile-section" class="profile-link">
+                Account details →
+            </a>
+
+        </section>
+
+
+        <!-- STATISTICS -->
+        <section class="dashboard-section">
+
+            <div class="section-heading">
+                <div>
+                    <h2 id="activity-title">Your activity</h2>
+                    <p id="activity-description">
+                        Track your contribution and blood requests.
+                    </p>
+                </div>
+            </div>
+
+            <div class="dashboard-stats">
+
+                <article class="dashboard-stat-card">
+                    <div class="stat-icon donation-icon">♥</div>
+                    <div>
+                        <span>Total donations</span>
+                        <strong id="stat-donations">0</strong>
+                        <small>Verified donations</small>
+                    </div>
+                </article>
+
+                <article class="dashboard-stat-card">
+                    <div class="stat-icon request-icon">▤</div>
+                    <div>
+                        <span id="requests-stat-label">Total requests</span>
+                        <strong id="stat-requests">0</strong>
+                        <small>Blood requests</small>
+                    </div>
+                </article>
+
+                <article class="dashboard-stat-card">
+                    <div class="stat-icon completed-icon">✓</div>
+                    <div>
+                        <span id="completed-stat-label">Completed</span>
+                        <strong id="stat-completed">0</strong>
+                        <small>Completed requests</small>
+                    </div>
+                </article>
+
+                <article class="dashboard-stat-card">
+                    <div class="stat-icon pending-icon">◷</div>
+                    <div>
+                        <span id="pending-stat-label">Pending</span>
+                        <strong id="stat-pending">0</strong>
+                        <small>Awaiting response</small>
+                    </div>
+                </article>
+
+            </div>
+
+        </section>
+
+
+        <!-- DONOR AVAILABILITY -->
+        <section id="availability-card" class="dashboard-section dashboard-panel">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Donor availability</h2>
+                    <p>Control whether you receive blood donation requests.</p>
+                </div>
+
+                <span class="section-icon">♥</span>
+            </div>
+
+            <div class="availability-control">
+
+                <div>
+                    <strong>Current availability</strong>
+                    <p class="muted">
+                        Update your availability whenever your situation changes.
+                    </p>
+                </div>
+
+                <div class="field">
+                    <label for="availability">Your status</label>
+
+                    <select id="availability">
+                        <option value="available">Available</option>
+                        <option value="unavailable">Unavailable</option>
+                    </select>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- SEND BLOOD REQUEST -->
+        <section id="new-request-card" class="dashboard-section dashboard-panel">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Find a blood donor</h2>
+                    <p>Connect with an available donor for your blood requirement.</p>
+                </div>
+
+                <span class="section-icon">+</span>
+            </div>
+
+            <form id="new-request-form" class="dashboard-form">
+
+                <div class="form-grid">
+
+                    <div class="field">
+                        <label for="donor-choice">Available donor</label>
+
+                        <select id="donor-choice" name="donorId" required>
+
+                            <option value="">
+                                Loading available donors...
+                            </option>
+
+                        </select>
+                    </div>
+
+
+                    <div class="field">
+                        <label for="request-blood-group">
+                            Blood group needed
+                        </label>
+
+                        <select id="request-blood-group" name="bloodGroup" required>
+
+                            <option value="">Select blood group</option>
+                            <option>A+</option>
+                            <option>A-</option>
+                            <option>B+</option>
+                            <option>B-</option>
+                            <option>AB+</option>
+                            <option>AB-</option>
+                            <option>O+</option>
+                            <option>O-</option>
+
+                        </select>
+                    </div>
+
+
+                    <div class="field">
+                        <label for="request-state">State</label>
+
+                        <input id="request-state" name="state" type="text" placeholder="Enter state" required>
+                    </div>
+
+
+                    <div class="field">
+                        <label for="request-district">District</label>
+
+                        <input id="request-district" name="district" type="text" placeholder="Enter district" required>
+                    </div>
+
+                </div>
+
+
+                <div class="field">
+                    <label for="request-message">
+                        Additional message
+                    </label>
+
+                    <textarea id="request-message" name="message" rows="4" maxlength="1000"
+                        placeholder="Describe your blood requirement..."></textarea>
+                </div>
+
+
+                <button class="btn btn-primary dashboard-submit" type="submit">
+
+                    Send blood request →
+                </button>
+
+            </form>
+
+        </section>
+
+
+        <!-- REQUEST HISTORY -->
+        <section class="dashboard-section dashboard-panel">
+
+            <div class="section-heading">
+                <div>
+                    <h2 id="request-history-title">Blood request history</h2>
+                    <p id="request-history-description">
+                        Monitor your requests and their latest status.
+                    </p>
+                </div>
+            </div>
+
+            <div id="request-list" class="dashboard-request-list">
+
+                <p class="muted">Loading requests...</p>
+
+            </div>
+
+        </section>
+
+
+        <!-- DONATION HISTORY -->
+        <section class="dashboard-section dashboard-panel">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Donation history</h2>
+                    <p>Your completed and verified donation records.</p>
+                </div>
+            </div>
+
+            <div id="donation-history" class="dashboard-empty-state">
+
+                <div class="empty-icon">♥</div>
+
+                <h3>Donation records will appear here</h3>
+
+                <p>
+                    Your verified donation history, hospital details
+                    and recipient references will be displayed here.
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <!-- PROFILE DETAILS -->
+        <section id="profile-section" class="dashboard-section dashboard-panel">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Account information</h2>
+                    <p>Your registered Blood Donor Finder account.</p>
+                </div>
+            </div>
+
+
+            <!-- PROFILE PHOTO UPLOAD -->
+            <div class="profile-photo-settings">
+
+                <div class="profile-photo-preview">
+                    <img id="profile-photo-preview" src="" alt="Profile photo" hidden>
+                    <span id="profile-photo-placeholder">♥</span>
+                </div>
+
+                <div class="profile-photo-controls">
+                    <h3>Profile photo</h3>
+                    <p class="muted">Upload a JPG, PNG or WEBP image (maximum 3 MB).</p>
+
+                    <input type="file" id="profile-photo-input" accept="image/jpeg,image/png,image/webp">
+
+                    <button type="button" id="upload-profile-photo" class="btn btn-primary">
+                        Upload photo
+                    </button>
+
+                    <button type="button" id="remove-profile-photo" class="btn btn-secondary">
+                        Remove photo
+                    </button>
+
+                    <p id="profile-photo-message" class="form-message" aria-live="polite"></p>
+                </div>
+
+            </div>
+
+
+            <div class="profile-details-list">
+
+                <div>
+                    <span>Full name</span>
+                    <strong id="profile-full-name">Loading...</strong>
+                </div>
+
+                <div>
+                    <span>Email address</span>
+                    <strong id="profile-email">Loading...</strong>
+                </div>
+
+                <div>
+                    <span>Account type</span>
+                    <strong id="profile-role">Loading...</strong>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- FOOTER -->
+        <footer class="dashboard-footer">
+            <p>
+                Blood Donor Finder · Connecting donors, saving lives.
+            </p>
+        </footer>
+
+    </main>
+
+</body>
+
+</html>

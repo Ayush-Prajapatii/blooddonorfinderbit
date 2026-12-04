@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Create account | Blood Donor Finder</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/panel.css">
+    <script src="js/config.js"></script>
+    <script src="js/auth.js" defer></script>
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer>
+    </script>
+</head>
+
+<body>
+    <header class="topbar"><a href="index.html">Blood Donor Finder</a><a href="login.html">Sign in</a></header>
+    <main class="auth-wrap">
+        <section class="auth-card">
+            <h1>Create your account</h1>
+            <p>Join the community as a donor or blood seeker.</p>
+            <form id="auth-form" data-mode="register">
+                <div class="field"><label for="name">Full name</label><input id="name" name="name" autocomplete="name"
+                        required minlength="2"></div>
+                <div class="field"><label for="email">Email address</label><input id="email" name="email" type="email"
+                        autocomplete="email" required></div>
+                <div class="field"><label for="password">Password</label><input id="password" name="password"
+                        type="password" minlength="10" autocomplete="new-password" required><button
+                        class="password-toggle" type="button" data-password-toggle="password"
+                        aria-pressed="false">Show</button><small>Use at least 10 characters.</small></div>
+                <div class="field"><label for="role">Account type</label><select id="role" name="role">
+                        <option value="seeker">I need blood / I am a blood seeker</option>
+                        <option value="donor">I want to register as a donor</option>
+                    </select></div>
+
+                <div class="field">
+                    <label for="phone">Mobile number (Optional)</label>
+                    <input id="phone" name="phone" type="tel" inputmode="numeric" maxlength="10" pattern="[6-9][0-9]{9}"
+                        autocomplete="tel" placeholder="Enter 10-digit mobile number (optional)">
+                    <small class="field-hint">
+                        Optional. If you're registering as a donor, adding your mobile number
+                        helps blood seekers contact you faster.
+                    </small>
+                </div>
+                <div id="donor-fields">
+                    <div class="field"><label for="bloodGroup">Blood group (for donor accounts)</label><select
+                            id="bloodGroup" name="bloodGroup">
+                            <option value="">Select blood group</option>
+                            <option>A+</option>
+                            <option>A-</option>
+                            <option>B+</option>
+                            <option>B-</option>
+                            <option>AB+</option>
+                            <option>AB-</option>
+                            <option>O+</option>
+                            <option>O-</option>
+                        </select></div>
+                    <div class="field"><label for="age">Age</label><input id="age" name="age" type="number" min="18"
+                            max="65"></div>
+                    <div class="field"><label for="state">State</label><input id="state" name="state"
+                            autocomplete="address-level1"></div>
+                    <div class="field"><label for="district">District</label><input id="district" name="district"
+                            autocomplete="address-level2"></div>
+                    <div class="field"><label><input type="checkbox" name="contactConsent" value="true"> I agree to
+                            receive blood donation requests through this platform.</label></div>
+                </div>
+                <div class="cf-turnstile" data-sitekey="0x4AAAAAAGMyomfRg2g18p6x">
+                </div>
+                <p id="form-message" class="form-message" aria-live="polite"></p><button class="btn btn-primary"
+                    type="submit">Create account</button>
+            </form>
+            <!-- Email Verification Panel -->
+            <section id="email-verification-panel" class="auth-card" hidden>
+                <h2>Verify your email</h2>
+                <p>
+                    We've sent a 6-digit verification code to
+                    <strong id="verification-email"></strong>.
+                </p>
+
+                <form id="email-verification-form">
+                    <div class="field">
+                        <label for="verification-otp">Verification code</label>
+                        <input type="text" id="verification-otp" name="otp" inputmode="numeric"
+                            autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}"
+                            placeholder="Enter 6-digit code" required>
+                    </div>
+
+                    <p id="verification-message" class="form-message"></p>
+
+                    <button type="submit" class="btn btn-primary">
+                        Verify email
+                    </button>
+
+                    <button type="button" id="resend-verification" class="btn btn-secondary">
+                        Resend code
+                    </button>
+                </form>
+            </section>
+            <div class="auth-links"><a href="login.html">Already have an account? Sign in</a></div>
+        </section>
+    </main>
+    <script>const role = document.getElementById('role'); const donor = document.getElementById('donor-fields'); function toggle() { donor.hidden = role.value !== 'donor'; } role.addEventListener('change', toggle); toggle();</script>
+</body>
+
+</html>

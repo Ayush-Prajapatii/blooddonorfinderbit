@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Administration | Blood Donor Finder</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/panel.css">
+    <script src="js/config.js"></script>
+    <script src="js/auth.js" defer></script>
+</head>
+
+<body>
+    <header class="topbar"><a href="index.html">Blood Donor Finder · Administration</a><button id="logout"
+            class="btn btn-secondary btn-small">Sign out</button></header>
+    <!-- USER DETAILS MODAL -->
+    <div id="admin-user-modal" class="admin-modal" hidden>
+        <div class="admin-modal-content">
+            <button type="button" id="close-user-modal" class="btn btn-secondary btn-small">
+                Close
+            </button>
+
+            <h2>User Details</h2>
+
+            <div id="admin-user-details"></div>
+        </div>
+    </div>
+    <main id="admin-root" class="panel-wrap">
+        <div class="panel-header">
+            <div>
+                <h1>Administration</h1>
+                <p class="muted">Platform overview and account management.</p>
+            </div>
+        </div>
+        <p id="form-message" class="form-message" aria-live="polite"></p>
+        <section id="admin-stats" class="panel-grid">
+            <p class="muted">Loading platform data…</p>
+        </section>
+        <section class="panel-card panel-section">
+            <h2>Registered accounts</h2>
+            <!-- USER SEARCH AND FILTERS -->
+            <div class="admin-user-filters">
+
+                <input type="search" id="admin-user-search" placeholder="Search by name or email...">
+
+                <select id="admin-role-filter">
+                    <option value="all">All Roles</option>
+                    <option value="admin">Admin</option>
+                    <option value="donor">Donor</option>
+                    <option value="seeker">Seeker</option>
+                </select>
+
+                <select id="admin-status-filter">
+                    <option value="all">All Statuses</option>
+                    <option value="active">Active</option>
+                    <option value="suspended">Suspended</option>
+                </select>
+
+            </div>
+
+            <p id="admin-user-count" class="muted"></p>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="admin-users"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+</body>
+
+</html>

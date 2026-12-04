@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Sign in | Blood Donor Finder</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/panel.css">
+    <script src="js/config.js"></script>
+    <script src="https://accounts.google.com/gsi/client" async defer onload="initGoogleSignIn()"></script>
+    <script src="js/auth.js" defer></script>
+</head>
+
+<body>
+    <header class="topbar"><a href="index.html">Blood Donor Finder</a><a href="index.html">Back to website</a></header>
+    <main class="auth-wrap">
+        <section class="auth-card">
+            <h1>Sign in</h1>
+            <p>Access your donor or blood request dashboard.</p>
+            <form id="auth-form" data-mode="login">
+                <div class="field"><label for="email">Email address</label><input id="email" name="email" type="email"
+                        autocomplete="email" required></div>
+                <div class="field"><label for="password">Password</label><input id="password" name="password"
+                        type="password" autocomplete="current-password" required><button class="password-toggle"
+                        type="button" data-password-toggle="password" aria-pressed="false">Show</button></div>
+                <p id="form-message" class="form-message" aria-live="polite"></p><button class="btn btn-primary"
+                    type="submit">Sign in</button>
+            </form>
+
+            <section id="reactivation-panel" hidden>
+                <h2>Reactivate your account</h2>
+                <p>Your account is temporarily deactivated. Enter your registered email and password to reactivate it
+                    now.</p>
+
+                <form id="reactivation-form">
+                    <div class="field">
+                        <label for="reactivation-email">Email address</label>
+                        <input id="reactivation-email" type="email" autocomplete="email" required>
+                    </div>
+
+                    <div class="field">
+                        <label for="reactivation-password">Password</label>
+                        <input id="reactivation-password" type="password" autocomplete="current-password" required>
+                    </div>
+
+                    <p id="reactivation-message" class="form-message" aria-live="polite"></p>
+
+                    <button class="btn btn-primary" type="submit">
+                        Reactivate account
+                    </button>
+                </form>
+            </section>
+
+            <div class="auth-links"><a href="forgot-password.html">Forgot password?</a><a
+                    href="register-account.html">Create an account</a><a href="admin-login.html">Admin sign in</a></div>
+            <div class="field"><label>Or continue with Google</label>
+                <div id="google-signin"></div>
+            </div>
+            <p class="muted">Google sign-in requires a configured OAuth Client ID.</p>
+        </section>
+    </main>
+</body>
+
+</html>

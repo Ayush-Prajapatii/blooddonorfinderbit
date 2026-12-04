@@ -1,0 +1,209 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f5f7fb">
+
+    <title>Account Settings | Blood Donor Finder</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/panel.css">
+
+    <script src="js/config.js"></script>
+    <script src="js/auth.js" defer></script>
+</head>
+
+<body class="dashboard-page">
+
+    <header class="dashboard-topbar">
+        <a href="index.html" class="dashboard-brand">
+            <span class="brand-icon">♥</span>
+            <span>Blood Donor <strong>Finder</strong></span>
+        </a>
+
+        <div class="topbar-right">
+            <a href="dashboard.html" class="topbar-home">Dashboard</a>
+            <button id="logout" class="btn btn-secondary btn-small">
+                Sign out
+            </button>
+        </div>
+    </header>
+
+    <main class="dashboard-container">
+
+        <section class="dashboard-welcome">
+            <div>
+                <span class="welcome-label">ACCOUNT MANAGEMENT</span>
+                <h1>Account Settings</h1>
+                <p>Manage your account status and deletion preferences.</p>
+            </div>
+
+            <div class="welcome-decoration">
+                <span>⚙</span>
+            </div>
+        </section>
+
+        <p id="settings-message" class="form-message" aria-live="polite"></p>
+
+        <!-- ACCOUNT STATUS -->
+        <section class="dashboard-section dashboard-panel">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Account status</h2>
+                    <p>Check whether your account is currently active.</p>
+                </div>
+            </div>
+
+            <div class="profile-details-list">
+                <div>
+                    <span>Current status</span>
+                    <strong id="account-status">Loading...</strong>
+                </div>
+
+                <div>
+                    <span>Deactivation date</span>
+                    <strong id="deactivation-date">Not scheduled</strong>
+                </div>
+
+                <div>
+                    <span>Account type</span>
+                    <strong id="settings-account-role">Loading...</strong>
+                </div>
+            </div>
+
+            <div id="reactivation-section" hidden>
+                <p class="muted">
+                    Your account is temporarily deactivated.
+                    You can reactivate it before the selected date.
+                </p>
+
+                <button type="button" id="reactivate-account"
+                    class="btn btn-primary">
+                    Reactivate account
+                </button>
+            </div>
+
+        </section>
+
+        <!-- TEMPORARY DEACTIVATION -->
+        <section class="dashboard-section dashboard-panel">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Temporarily deactivate account</h2>
+                    <p>
+                        Hide your account from donor searches and pause
+                        account access for a selected period.
+                    </p>
+                </div>
+            </div>
+
+            <form id="deactivate-form" class="dashboard-form">
+
+                <div class="field">
+                    <label for="deactivation-duration">
+                        Select duration
+                    </label>
+
+                    <select id="deactivation-duration" name="duration" required>
+                        <option value="7">7 days</option>
+                        <option value="30">30 days</option>
+                        <option value="90">90 days</option>
+                        <option value="custom">Custom duration</option>
+                    </select>
+                </div>
+
+                <div class="field" id="custom-duration-field" hidden>
+                    <label for="custom-days">Custom duration (1–365 days)</label>
+                    <input
+                        type="number"
+                        id="custom-days"
+                        name="customDays"
+                        min="1"
+                        max="365"
+                        placeholder="Enter number of days">
+                </div>
+
+                <p class="muted">
+                    Your account will automatically become active again
+                    when the selected period expires.
+                </p>
+
+                <button type="submit" id="deactivate-submit"
+                    class="btn btn-primary">
+                    Deactivate my account
+                </button>
+
+            </form>
+
+        </section>
+
+        <!-- PERMANENT DELETION -->
+        <section class="dashboard-section dashboard-panel">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Delete account permanently</h2>
+                    <p>
+                        Permanently request deletion of your Blood Donor
+                        Finder account.
+                    </p>
+                </div>
+            </div>
+
+            <form id="delete-account-form" class="dashboard-form">
+
+                <div class="field">
+                    <label for="delete-password">
+                        Confirm your password
+                    </label>
+
+                    <input
+                        type="password"
+                        id="delete-password"
+                        name="password"
+                        autocomplete="current-password"
+                        required
+                        placeholder="Enter your account password">
+                </div>
+
+                <div class="field">
+                    <label for="delete-confirmation">
+                        Type DELETE to confirm
+                    </label>
+
+                    <input
+                        type="text"
+                        id="delete-confirmation"
+                        name="confirmation"
+                        required
+                        autocomplete="off"
+                        placeholder="Type DELETE">
+                </div>
+
+                <p class="muted">
+                    This action is intended to be permanent.
+                    Review the deletion policy before confirming.
+                </p>
+
+                <button type="submit" id="delete-account-submit"
+                    class="btn btn-danger">
+                    Delete my account permanently
+                </button>
+
+            </form>
+
+        </section>
+
+        <footer class="dashboard-footer">
+            <p>Blood Donor Finder · Connecting donors, saving lives.</p>
+        </footer>
+
+    </main>
+
+</body>
+</html>
