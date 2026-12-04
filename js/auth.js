@@ -274,7 +274,10 @@
     const target = $('google-signin');
     if (!target || !window.google?.accounts?.id || !window.BDF_GOOGLE_CLIENT_ID) return;
     window.google.accounts.id.initialize({ client_id: window.BDF_GOOGLE_CLIENT_ID, callback: window.handleGoogleCredential });
-    window.google.accounts.id.renderButton(target, { type: 'standard', size: 'large', theme: 'outline', text: 'continue_with', shape: 'rectangular', width: 320 });
+    const measuredWidth = typeof target.getBoundingClientRect === 'function' ? target.getBoundingClientRect().width : (target.clientWidth || 0);
+    const slotWidth = Math.floor(measuredWidth || 0);
+    const buttonWidth = slotWidth > 0 ? Math.min(320, Math.max(200, slotWidth)) : 280;
+    window.google.accounts.id.renderButton(target, { type: 'standard', size: 'large', theme: 'outline', text: 'continue_with', shape: 'rectangular', width: buttonWidth });
   };
   if (window.__bdfGoogleLoaded || window.google?.accounts?.id) {
     window.initGoogleSignIn();
