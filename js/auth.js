@@ -669,7 +669,7 @@
               <td>${escapeHtml(u.name)}</td>
               <td>${escapeHtml(u.email)}</td>
               <td>${escapeHtml(u.role)}</td>
-              <td>${u.is_active ? 'Active' : 'Suspended'}</td>
+              <td><span class="status-pill ${u.is_active ? 'status-pill--active' : 'status-pill--suspended'}">${u.is_active ? 'Active' : 'Suspended'}</span></td>
               <td>
                 <button class="btn btn-small btn-secondary"
                   data-view-user-id="${u.id}">
@@ -706,6 +706,38 @@
         const userModal = $('admin-user-modal');
         const userDetails = $('admin-user-details');
         const closeUserModal = $('close-user-modal');
+        let lastModalTrigger = null;
+
+        function setModalBackgroundInert(isInert) {
+          Array.from(document.body.children).forEach(el => {
+            if (el === userModal || el.tagName === 'SCRIPT') return;
+            el.inert = isInert;
+            if (isInert) {
+              el.setAttribute('aria-hidden', 'true');
+            } else {
+              el.removeAttribute('aria-hidden');
+            }
+          });
+        }
+
+        function openAdminModal(trigger) {
+          lastModalTrigger = trigger || null;
+          setModalBackgroundInert(true);
+          document.body.classList.add('admin-modal-open');
+          userModal.hidden = false;
+          closeUserModal.focus();
+        }
+
+        function closeAdminModal() {
+          if (userModal.hidden) return;
+          userModal.hidden = true;
+          document.body.classList.remove('admin-modal-open');
+          setModalBackgroundInert(false);
+          if (lastModalTrigger && lastModalTrigger.isConnected) {
+            lastModalTrigger.focus();
+          }
+          lastModalTrigger = null;
+        }
 
         $('admin-users').addEventListener('click', e => {
           const button = e.target.closest('[data-view-user-id]');
@@ -744,7 +776,7 @@
               <p><strong>Role:</strong> ${escapeHtml(selectedUser.role)}</p>
               <p><strong>Blood Group:</strong> ${escapeHtml(selectedUser.blood_group || 'Not provided')}</p>
               <p><strong>Availability:</strong> ${escapeHtml(selectedUser.availability || 'Not specified')}</p>
-              <p><strong>Account Status:</strong> ${selectedUser.is_active ? 'Active' : 'Suspended'}</p>
+              <p><strong>Account Status:</strong> <span class="status-pill ${selectedUser.is_active ? 'status-pill--active' : 'status-pill--suspended'}">${selectedUser.is_active ? 'Active' : 'Suspended'}</span></p>
               <p><strong>Registered:</strong> ${selectedUser.created_at
               ? new Date(selectedUser.created_at).toLocaleString()
               : 'Not available'
@@ -752,17 +784,39 @@
             </div>
           `;
 
-          userModal.hidden = false;
+          openAdminModal(button);
         });
 
         // CLOSE USER DETAILS MODAL
-        closeUserModal.addEventListener('click', () => {
-          userModal.hidden = true;
-        });
+        closeUserModal.addEventListener('click', closeAdminModal);
 
         userModal.addEventListener('click', e => {
           if (e.target === userModal) {
-            userModal.hidden = true;
+            closeAdminModal();
+          }
+        });
+
+        document.addEventListener('keydown', e => {
+          if (userModal.hidden) return;
+          if (e.key === 'Escape') {
+            closeAdminModal();
+            return;
+          }
+          if (e.key === 'Tab') {
+            const focusable = Array.from(userModal.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'));
+            if (!focusable.length) return;
+            const first = focusable[0];
+            const last = focusable[focusable.length - 1];
+            if (!userModal.contains(document.activeElement)) {
+              e.preventDefault();
+              (e.shiftKey ? last : first).focus();
+            } else if (e.shiftKey && document.activeElement === first) {
+              e.preventDefault();
+              last.focus();
+            } else if (!e.shiftKey && document.activeElement === last) {
+              e.preventDefault();
+              first.focus();
+            }
           }
         });
       }
@@ -795,9 +849,12 @@
     if ($('stat-donations')) {
       $('stat-donations').textContent = '0';
     }
+    const allowedRequestStatuses = new Set(['pending', 'accepted', 'in_progress', 'completed', 'rejected', 'cancelled']);
     $('request-list').innerHTML = requests.length ? requests.map(r => {
       const actions = user.role === 'donor' && r.status === 'pending' ? `<button class="btn btn-small" data-request-id="${r.id}" data-status="accepted">Accept</button> <button class="btn btn-small btn-secondary" data-request-id="${r.id}" data-status="rejected">Decline</button>` : user.role === 'donor' && r.status === 'accepted' ? `<button class="btn btn-small" data-request-id="${r.id}" data-status="in_progress">Mark in progress</button>` : user.role === 'donor' && r.status === 'in_progress' ? `<button class="btn btn-small" data-request-id="${r.id}" data-status="completed">Mark completed</button>` : user.role !== 'donor' && r.status === 'pending' ? `<button class="btn btn-small btn-secondary" data-request-id="${r.id}" data-status="cancelled">Cancel</button>` : '';
-      return `<article class="request-row"><div><strong>Request #${r.id}</strong><p>${escapeHtml(r.blood_group)} · ${escapeHtml(r.district)}, ${escapeHtml(r.state)}</p><small class="muted">${new Date(r.created_at).toLocaleString()}</small></div><div><span class="status-pill">${escapeHtml(r.status.replace('_', ' '))}</span><div class="request-actions">${actions}</div></div></article>`;
+      const normalizedStatus = String(r.status || '').toLowerCase();
+      const statusClass = allowedRequestStatuses.has(normalizedStatus) ? ` status-pill--${normalizedStatus}` : '';
+      return `<article class="request-row"><div><strong>Request #${r.id}</strong><p>${escapeHtml(r.blood_group)} · ${escapeHtml(r.district)}, ${escapeHtml(r.state)}</p><small class="muted">${new Date(r.created_at).toLocaleString()}</small></div><div><span class="status-pill${statusClass}">${escapeHtml(r.status.replace('_', ' '))}</span><div class="request-actions">${actions}</div></div></article>`;
     }).join('') : '<p class="muted">No requests yet.</p>';
     $('request-list').onclick = async e => { const b = e.target.closest('[data-request-id]'); if (!b) return; try { await api(`/requests/${b.dataset.requestId}/status`, { method: 'PATCH', body: JSON.stringify({ status: b.dataset.status }) }); await renderRequests(user); } catch (err) { message(err.message, true); } };
   }

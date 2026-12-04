@@ -1,14 +1,16 @@
-
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#f5f7fb">
+    <meta name="theme-color" content="#9e193c">
+    <meta name="description" content="Manage your Blood Donor Finder account status and deactivation preferences.">
 
     <title>Account Settings | Blood Donor Finder</title>
 
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/panel.css">
 
@@ -18,44 +20,65 @@
 
 <body class="dashboard-page">
 
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
     <header class="dashboard-topbar">
-        <a href="index.html" class="dashboard-brand">
-            <span class="brand-icon">♥</span>
+        <a href="index.html" class="dashboard-brand" aria-label="Blood Donor Finder home">
+            <span class="logo-mark" aria-hidden="true">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 2.5C12 2.5 5 10.2 5 14.8a7 7 0 0 0 14 0C19 10.2 12 2.5 12 2.5Z" />
+                    <path d="M12 11.5v5" />
+                    <path d="M9.5 14h5" />
+                </svg>
+            </span>
             <span>Blood Donor <strong>Finder</strong></span>
         </a>
 
         <div class="topbar-right">
             <a href="dashboard.html" class="topbar-home">Dashboard</a>
-            <button id="logout" class="btn btn-secondary btn-small">
+            <button id="logout" class="btn btn-secondary btn-small" type="button">
                 Sign out
             </button>
         </div>
     </header>
 
-    <main class="dashboard-container">
+    <main id="main-content" class="dashboard-container" tabindex="-1">
 
-        <section class="dashboard-welcome">
+        <section class="dashboard-welcome" aria-labelledby="settings-heading">
             <div>
-                <span class="welcome-label">ACCOUNT MANAGEMENT</span>
-                <h1>Account Settings</h1>
-                <p>Manage your account status and deletion preferences.</p>
+                <span class="welcome-label">Account Management</span>
+                <h1 id="settings-heading">Account Settings</h1>
+                <p>Manage your account status and temporary deactivation preferences.</p>
             </div>
 
-            <div class="welcome-decoration">
-                <span>⚙</span>
+            <div class="welcome-decoration" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="3" />
+                    <path
+                        d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" />
+                </svg>
             </div>
         </section>
 
-        <p id="settings-message" class="form-message" aria-live="polite"></p>
+        <p id="settings-message" class="form-message" role="status" aria-live="polite"></p>
 
         <!-- ACCOUNT STATUS -->
-        <section class="dashboard-section dashboard-panel">
-
+        <section class="dashboard-section dashboard-panel" aria-labelledby="account-status-title">
             <div class="section-heading">
                 <div>
-                    <h2>Account status</h2>
+                    <h2 id="account-status-title">Account status</h2>
                     <p>Check whether your account is currently active.</p>
                 </div>
+
+                <span class="section-icon" aria-hidden="true">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 3l7 3v5c0 4.5-3 8.2-7 9.8C8 19.2 5 15.5 5 11V6l7-3Z" />
+                        <polyline points="9.5 12 11.2 13.8 14.8 10.2" />
+                    </svg>
+                </span>
             </div>
 
             <div class="profile-details-list">
@@ -75,40 +98,41 @@
                 </div>
             </div>
 
-            <div id="reactivation-section" hidden>
-                <p class="muted">
-                    Your account is temporarily deactivated.
-                    You can reactivate it before the selected date.
+            <div id="reactivation-section" class="reactivation-box" hidden>
+                <p>
+                    Your account is temporarily deactivated. You can reactivate it before the selected
+                    date.
                 </p>
 
-                <button type="button" id="reactivate-account"
-                    class="btn btn-primary">
+                <button type="button" id="reactivate-account" class="btn btn-primary">
                     Reactivate account
                 </button>
             </div>
-
         </section>
 
         <!-- TEMPORARY DEACTIVATION -->
-        <section class="dashboard-section dashboard-panel">
-
+        <section class="dashboard-section dashboard-panel" aria-labelledby="deactivate-title">
             <div class="section-heading">
                 <div>
-                    <h2>Temporarily deactivate account</h2>
+                    <h2 id="deactivate-title">Temporarily deactivate account</h2>
                     <p>
-                        Hide your account from donor searches and pause
-                        account access for a selected period.
+                        Hide your account from donor searches and pause account access for a selected
+                        period.
                     </p>
                 </div>
+
+                <span class="section-icon section-icon--warning" aria-hidden="true">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="9" />
+                        <polyline points="12 7 12 12 15.5 14" />
+                    </svg>
+                </span>
             </div>
 
             <form id="deactivate-form" class="dashboard-form">
-
                 <div class="field">
-                    <label for="deactivation-duration">
-                        Select duration
-                    </label>
-
+                    <label for="deactivation-duration">Select duration</label>
                     <select id="deactivation-duration" name="duration" required>
                         <option value="7">7 days</option>
                         <option value="30">30 days</option>
@@ -119,84 +143,70 @@
 
                 <div class="field" id="custom-duration-field" hidden>
                     <label for="custom-days">Custom duration (1–365 days)</label>
-                    <input
-                        type="number"
-                        id="custom-days"
-                        name="customDays"
-                        min="1"
-                        max="365"
+                    <input type="number" id="custom-days" name="customDays" min="1" max="365" inputmode="numeric"
                         placeholder="Enter number of days">
                 </div>
 
                 <p class="muted">
-                    Your account will automatically become active again
-                    when the selected period expires.
+                    Your account will automatically become active again when the selected period expires,
+                    or you can reactivate early when signing in.
                 </p>
 
-                <button type="submit" id="deactivate-submit"
-                    class="btn btn-primary">
+                <button type="submit" id="deactivate-submit" class="btn btn-primary dashboard-submit">
                     Deactivate my account
                 </button>
-
             </form>
-
         </section>
 
-        <!-- PERMANENT DELETION -->
-        <section class="dashboard-section dashboard-panel">
-
+        <!-- PERMANENT DELETION (Marked unavailable until backend endpoint exists) -->
+        <section class="dashboard-section dashboard-panel dashboard-panel--danger"
+            aria-labelledby="delete-account-title">
             <div class="section-heading">
                 <div>
-                    <h2>Delete account permanently</h2>
+                    <h2 id="delete-account-title">Delete account permanently</h2>
                     <p>
-                        Permanently request deletion of your Blood Donor
-                        Finder account.
+                        Permanent deletion of your Blood Donor Finder account.
                     </p>
                 </div>
+
+                <span class="section-icon section-icon--danger" aria-hidden="true">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" />
+                        <line x1="12" y1="9" x2="12" y2="13" />
+                        <line x1="12" y1="17" x2="12.01" y2="17" />
+                    </svg>
+                </span>
             </div>
 
-            <form id="delete-account-form" class="dashboard-form">
+            <div class="unavailable-notice" role="note">
+                <strong>Currently unavailable:</strong> Self-service permanent account deletion is not
+                yet connected to a backend endpoint. Use temporary deactivation above to pause access
+                and hide your profile from donor searches.
+            </div>
 
+            <form id="delete-account-form" class="dashboard-form" aria-describedby="delete-unavailable-note">
                 <div class="field">
-                    <label for="delete-password">
-                        Confirm your password
-                    </label>
-
-                    <input
-                        type="password"
-                        id="delete-password"
-                        name="password"
-                        autocomplete="current-password"
-                        required
-                        placeholder="Enter your account password">
+                    <label for="delete-password">Confirm your password</label>
+                    <input type="password" id="delete-password" name="password" autocomplete="current-password"
+                        required disabled placeholder="Enter your account password">
                 </div>
 
                 <div class="field">
-                    <label for="delete-confirmation">
-                        Type DELETE to confirm
-                    </label>
-
-                    <input
-                        type="text"
-                        id="delete-confirmation"
-                        name="confirmation"
-                        required
-                        autocomplete="off"
-                        placeholder="Type DELETE">
+                    <label for="delete-confirmation">Type DELETE to confirm</label>
+                    <input type="text" id="delete-confirmation" name="confirmation" required disabled
+                        autocomplete="off" placeholder="Type DELETE">
                 </div>
 
-                <p class="muted">
-                    This action is intended to be permanent.
-                    Review the deletion policy before confirming.
+                <p id="delete-unavailable-note" class="muted">
+                    This action is currently disabled until the permanent deletion endpoint is implemented.
                 </p>
 
-                <button type="submit" id="delete-account-submit"
-                    class="btn btn-danger">
-                    Delete my account permanently
+                <button type="submit" id="delete-account-submit" class="btn btn-danger dashboard-submit" disabled
+                    aria-disabled="true">
+                    Account deletion unavailable
                 </button>
-
             </form>
-
         </section>
 
         <footer class="dashboard-footer">
@@ -206,4 +216,5 @@
     </main>
 
 </body>
+
 </html>

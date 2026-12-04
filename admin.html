@@ -4,46 +4,89 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="theme-color" content="#9e193c">
+    <meta name="description" content="Blood Donor Finder administration console for platform overview and account management.">
+
     <title>Administration | Blood Donor Finder</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/panel.css">
     <script src="js/config.js"></script>
     <script src="js/auth.js" defer></script>
 </head>
 
-<body>
-    <header class="topbar"><a href="index.html">Blood Donor Finder · Administration</a><button id="logout"
-            class="btn btn-secondary btn-small">Sign out</button></header>
-    <!-- USER DETAILS MODAL -->
-    <div id="admin-user-modal" class="admin-modal" hidden>
-        <div class="admin-modal-content">
-            <button type="button" id="close-user-modal" class="btn btn-secondary btn-small">
-                Close
-            </button>
+<body class="dashboard-page">
 
-            <h2>User Details</h2>
+    <a href="#admin-root" class="skip-link">Skip to main content</a>
+
+    <header class="dashboard-topbar">
+        <a href="index.html" class="dashboard-brand" aria-label="Blood Donor Finder home">
+            <span class="logo-mark" aria-hidden="true">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 2.5C12 2.5 5 10.2 5 14.8a7 7 0 0 0 14 0C19 10.2 12 2.5 12 2.5Z" />
+                    <path d="M12 11.5v5" />
+                    <path d="M9.5 14h5" />
+                </svg>
+            </span>
+            <span>Blood Donor <strong>Finder</strong></span>
+        </a>
+
+        <div class="topbar-right">
+            <a href="index.html" class="topbar-home">Website</a>
+            <button id="logout" class="btn btn-secondary btn-small" type="button">
+                Sign out
+            </button>
+        </div>
+    </header>
+
+    <!-- USER DETAILS MODAL (Accessibility enhanced without modifying js/auth.js) -->
+    <div id="admin-user-modal" class="admin-modal" role="dialog" aria-modal="true"
+        aria-labelledby="admin-modal-title" hidden>
+        <div class="admin-modal-content">
+            <div class="admin-modal-header">
+                <h2 id="admin-modal-title">User Details</h2>
+                <button type="button" id="close-user-modal" class="btn btn-secondary btn-small"
+                    aria-label="Close user details dialog">
+                    <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="18" y1="6" x2="6" y2="18" />
+                        <line x1="6" y1="6" x2="18" y2="18" />
+                    </svg>
+                    Close
+                </button>
+            </div>
 
             <div id="admin-user-details"></div>
         </div>
     </div>
-    <main id="admin-root" class="panel-wrap">
+
+    <main id="admin-root" class="panel-wrap" tabindex="-1">
         <div class="panel-header">
             <div>
-                <h1>Administration</h1>
-                <p class="muted">Platform overview and account management.</p>
+                <span class="eyebrow-badge">Administration Console</span>
+                <h1>Platform Administration</h1>
+                <p class="muted">Platform metrics and registered account management.</p>
             </div>
         </div>
-        <p id="form-message" class="form-message" aria-live="polite"></p>
-        <section id="admin-stats" class="panel-grid">
+
+        <p id="form-message" class="form-message" role="status" aria-live="polite"></p>
+
+        <section id="admin-stats" class="panel-grid" aria-label="Platform statistics">
             <p class="muted">Loading platform data…</p>
         </section>
-        <section class="panel-card panel-section">
-            <h2>Registered accounts</h2>
-            <!-- USER SEARCH AND FILTERS -->
-            <div class="admin-user-filters">
 
+        <section class="panel-card panel-section" aria-labelledby="admin-accounts-heading">
+            <h2 id="admin-accounts-heading">Registered accounts</h2>
+
+            <!-- USER SEARCH AND FILTERS -->
+            <div class="admin-user-filters" role="search" aria-label="Filter registered accounts">
+                <label for="admin-user-search" class="visually-hidden">Search by name or email</label>
                 <input type="search" id="admin-user-search" placeholder="Search by name or email...">
 
+                <label for="admin-role-filter" class="visually-hidden">Filter by role</label>
                 <select id="admin-role-filter">
                     <option value="all">All Roles</option>
                     <option value="admin">Admin</option>
@@ -51,31 +94,40 @@
                     <option value="seeker">Seeker</option>
                 </select>
 
+                <label for="admin-status-filter" class="visually-hidden">Filter by status</label>
                 <select id="admin-status-filter">
                     <option value="all">All Statuses</option>
                     <option value="active">Active</option>
                     <option value="suspended">Suspended</option>
                 </select>
-
             </div>
 
-            <p id="admin-user-count" class="muted"></p>
-            <div class="table-wrap">
+            <p id="admin-user-count" class="muted" role="status" aria-live="polite"></p>
+
+            <div class="table-wrap" tabindex="0" role="region" aria-labelledby="admin-table-caption">
                 <table>
+                    <caption id="admin-table-caption" class="visually-hidden">
+                        Registered user accounts with role, status, and management actions
+                    </caption>
                     <thead>
                         <tr>
-                            <th>Name</th>
-                            <th>Email</th>
-                            <th>Role</th>
-                            <th>Status</th>
-                            <th>Action</th>
+                            <th scope="col">Name</th>
+                            <th scope="col">Email</th>
+                            <th scope="col">Role</th>
+                            <th scope="col">Status</th>
+                            <th scope="col">Action</th>
                         </tr>
                     </thead>
                     <tbody id="admin-users"></tbody>
                 </table>
             </div>
         </section>
+
+        <footer class="dashboard-footer">
+            <p>Blood Donor Finder · Administration Console</p>
+        </footer>
     </main>
+
 </body>
 
 </html>

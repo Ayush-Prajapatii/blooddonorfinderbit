@@ -4,10 +4,14 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <meta name="theme-color" content="#f8fafc">
+    <meta name="theme-color" content="#9e193c">
+    <meta name="description"
+        content="Manage your Blood Donor Finder profile, donor availability, and blood request activity.">
 
     <title>My Dashboard | Blood Donor Finder</title>
 
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/panel.css">
 
@@ -17,78 +21,91 @@
 
 <body class="dashboard-page">
 
+    <a href="#dashboard-root" class="skip-link">Skip to main content</a>
+
     <!-- TOP NAVIGATION -->
     <header class="dashboard-topbar">
-        <a href="index.html" class="dashboard-brand">
-            <span class="brand-icon">♥</span>
+        <a href="index.html" class="dashboard-brand" aria-label="Blood Donor Finder home">
+            <span class="logo-mark" aria-hidden="true">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 2.5C12 2.5 5 10.2 5 14.8a7 7 0 0 0 14 0C19 10.2 12 2.5 12 2.5Z" />
+                    <path d="M12 11.5v5" />
+                    <path d="M9.5 14h5" />
+                </svg>
+            </span>
             <span>Blood Donor <strong>Finder</strong></span>
         </a>
 
         <div class="topbar-right">
             <a href="index.html" class="topbar-home">Home</a>
+            <a href="account-settings.html" class="topbar-home">Settings</a>
 
-            <button id="logout" class="btn btn-secondary btn-small">
+            <button id="logout" class="btn btn-secondary btn-small" type="button">
                 Sign out
             </button>
         </div>
     </header>
 
-
     <!-- MAIN DASHBOARD -->
-    <main id="dashboard-root" class="dashboard-container">
+    <main id="dashboard-root" class="dashboard-container" tabindex="-1">
 
         <!-- WELCOME SECTION -->
-        <section class="dashboard-welcome">
-
+        <section class="dashboard-welcome" aria-labelledby="dashboard-welcome-title">
             <div>
-                <span class="welcome-label">YOUR PERSONAL DASHBOARD</span>
+                <span class="welcome-label">Your Personal Dashboard</span>
 
-                <h1>
+                <h1 id="dashboard-welcome-title">
                     Welcome back,
                     <span id="account-name">Loading...</span>
                 </h1>
 
                 <p>
-                    Manage your profile, blood requests and donation activities.
+                    Manage your donor availability, blood requests, and account profile.
                 </p>
             </div>
 
-            <div class="welcome-decoration">
-                <span>♥</span>
+            <div class="welcome-decoration" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <path d="M12 2.5C12 2.5 5 10.2 5 14.8a7 7 0 0 0 14 0C19 10.2 12 2.5 12 2.5Z" />
+                    <path d="M12 11.5v5" />
+                    <path d="M9.5 14h5" />
+                </svg>
             </div>
-
         </section>
 
-
         <!-- NOTIFICATIONS / MESSAGES -->
-        <p id="form-message" class="form-message" aria-live="polite"></p>
-
+        <p id="form-message" class="form-message" role="status" aria-live="polite"></p>
 
         <!-- ACCOUNT INFORMATION -->
-        <section class="dashboard-profile-card">
-
-            <div class="profile-avatar">♥</div>
+        <section class="dashboard-profile-card" aria-label="Account summary">
+            <div class="profile-avatar" aria-hidden="true">
+                <svg class="icon icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="8" r="4" />
+                    <path d="M5 20a7 7 0 0 1 14 0" />
+                </svg>
+            </div>
 
             <div class="profile-information">
                 <h2 id="profile-card-name">Loading account...</h2>
-
                 <p id="account-email" class="muted"></p>
-
-                <span id="account-role" class="role-badge">
-                    Account
-                </span>
+                <span id="account-role" class="role-badge">Account</span>
             </div>
 
             <a href="#profile-section" class="profile-link">
-                Account details →
+                Account details
+                <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="5" y1="12" x2="19" y2="12" />
+                    <polyline points="12 5 19 12 12 19" />
+                </svg>
             </a>
-
         </section>
 
-
         <!-- STATISTICS -->
-        <section class="dashboard-section">
-
+        <section class="dashboard-section" aria-labelledby="activity-title">
             <div class="section-heading">
                 <div>
                     <h2 id="activity-title">Your activity</h2>
@@ -99,9 +116,14 @@
             </div>
 
             <div class="dashboard-stats">
-
                 <article class="dashboard-stat-card">
-                    <div class="stat-icon donation-icon">♥</div>
+                    <div class="stat-icon donation-icon" aria-hidden="true">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <path
+                                d="M12 20.5s-7-4.5-7-10a4.2 4.2 0 0 1 7-3.1A4.2 4.2 0 0 1 19 10.5c0 5.5-7 10-7 10Z" />
+                        </svg>
+                    </div>
                     <div>
                         <span>Total donations</span>
                         <strong id="stat-donations">0</strong>
@@ -110,7 +132,15 @@
                 </article>
 
                 <article class="dashboard-stat-card">
-                    <div class="stat-icon request-icon">▤</div>
+                    <div class="stat-icon request-icon" aria-hidden="true">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" />
+                            <rect x="9" y="3" width="6" height="4" rx="1" />
+                            <path d="M9 12h6" />
+                            <path d="M9 16h4" />
+                        </svg>
+                    </div>
                     <div>
                         <span id="requests-stat-label">Total requests</span>
                         <strong id="stat-requests">0</strong>
@@ -119,7 +149,13 @@
                 </article>
 
                 <article class="dashboard-stat-card">
-                    <div class="stat-icon completed-icon">✓</div>
+                    <div class="stat-icon completed-icon" aria-hidden="true">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="9" />
+                            <polyline points="8.5 12.5 11 15 15.5 9.5" />
+                        </svg>
+                    </div>
                     <div>
                         <span id="completed-stat-label">Completed</span>
                         <strong id="stat-completed">0</strong>
@@ -128,33 +164,39 @@
                 </article>
 
                 <article class="dashboard-stat-card">
-                    <div class="stat-icon pending-icon">◷</div>
+                    <div class="stat-icon pending-icon" aria-hidden="true">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="9" />
+                            <polyline points="12 7 12 12 15.5 14" />
+                        </svg>
+                    </div>
                     <div>
                         <span id="pending-stat-label">Pending</span>
                         <strong id="stat-pending">0</strong>
                         <small>Awaiting response</small>
                     </div>
                 </article>
-
             </div>
-
         </section>
 
-
         <!-- DONOR AVAILABILITY -->
-        <section id="availability-card" class="dashboard-section dashboard-panel">
-
+        <section id="availability-card" class="dashboard-section dashboard-panel" aria-labelledby="availability-title">
             <div class="section-heading">
                 <div>
-                    <h2>Donor availability</h2>
+                    <h2 id="availability-title">Donor availability</h2>
                     <p>Control whether you receive blood donation requests.</p>
                 </div>
 
-                <span class="section-icon">♥</span>
+                <span class="section-icon" aria-hidden="true">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 2.5C12 2.5 5 10.2 5 14.8a7 7 0 0 0 14 0C19 10.2 12 2.5 12 2.5Z" />
+                    </svg>
+                </span>
             </div>
 
             <div class="availability-control">
-
                 <div>
                     <strong>Current availability</strong>
                     <p class="muted">
@@ -164,54 +206,43 @@
 
                 <div class="field">
                     <label for="availability">Your status</label>
-
                     <select id="availability">
                         <option value="available">Available</option>
                         <option value="unavailable">Unavailable</option>
                     </select>
                 </div>
-
             </div>
-
         </section>
 
-
         <!-- SEND BLOOD REQUEST -->
-        <section id="new-request-card" class="dashboard-section dashboard-panel">
-
+        <section id="new-request-card" class="dashboard-section dashboard-panel" aria-labelledby="new-request-title">
             <div class="section-heading">
                 <div>
-                    <h2>Find a blood donor</h2>
+                    <h2 id="new-request-title">Find a blood donor</h2>
                     <p>Connect with an available donor for your blood requirement.</p>
                 </div>
 
-                <span class="section-icon">+</span>
+                <span class="section-icon" aria-hidden="true">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="12" y1="5" x2="12" y2="19" />
+                        <line x1="5" y1="12" x2="19" y2="12" />
+                    </svg>
+                </span>
             </div>
 
             <form id="new-request-form" class="dashboard-form">
-
                 <div class="form-grid">
-
                     <div class="field">
                         <label for="donor-choice">Available donor</label>
-
                         <select id="donor-choice" name="donorId" required>
-
-                            <option value="">
-                                Loading available donors...
-                            </option>
-
+                            <option value="">Loading available donors...</option>
                         </select>
                     </div>
 
-
                     <div class="field">
-                        <label for="request-blood-group">
-                            Blood group needed
-                        </label>
-
+                        <label for="request-blood-group">Blood group needed</label>
                         <select id="request-blood-group" name="bloodGroup" required>
-
                             <option value="">Select blood group</option>
                             <option>A+</option>
                             <option>A-</option>
@@ -221,50 +252,39 @@
                             <option>AB-</option>
                             <option>O+</option>
                             <option>O-</option>
-
                         </select>
                     </div>
 
-
                     <div class="field">
                         <label for="request-state">State</label>
-
                         <input id="request-state" name="state" type="text" placeholder="Enter state" required>
                     </div>
 
-
                     <div class="field">
                         <label for="request-district">District</label>
-
                         <input id="request-district" name="district" type="text" placeholder="Enter district" required>
                     </div>
-
                 </div>
 
-
                 <div class="field">
-                    <label for="request-message">
-                        Additional message
-                    </label>
-
+                    <label for="request-message">Additional message</label>
                     <textarea id="request-message" name="message" rows="4" maxlength="1000"
                         placeholder="Describe your blood requirement..."></textarea>
                 </div>
 
-
                 <button class="btn btn-primary dashboard-submit" type="submit">
-
-                    Send blood request →
+                    Send blood request
+                    <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="5" y1="12" x2="19" y2="12" />
+                        <polyline points="12 5 19 12 12 19" />
+                    </svg>
                 </button>
-
             </form>
-
         </section>
 
-
         <!-- REQUEST HISTORY -->
-        <section class="dashboard-section dashboard-panel">
-
+        <section class="dashboard-section dashboard-panel" aria-labelledby="request-history-title">
             <div class="section-heading">
                 <div>
                     <h2 id="request-history-title">Blood request history</h2>
@@ -275,81 +295,81 @@
             </div>
 
             <div id="request-list" class="dashboard-request-list">
-
                 <p class="muted">Loading requests...</p>
-
             </div>
-
         </section>
 
-
         <!-- DONATION HISTORY -->
-        <section class="dashboard-section dashboard-panel">
-
+        <section class="dashboard-section dashboard-panel" aria-labelledby="donation-history-title">
             <div class="section-heading">
                 <div>
-                    <h2>Donation history</h2>
+                    <h2 id="donation-history-title">Donation history</h2>
                     <p>Your completed and verified donation records.</p>
                 </div>
             </div>
 
             <div id="donation-history" class="dashboard-empty-state">
-
-                <div class="empty-icon">♥</div>
+                <div class="empty-icon" aria-hidden="true">
+                    <svg class="icon icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                        <path
+                            d="M12 20.5s-7-4.5-7-10a4.2 4.2 0 0 1 7-3.1A4.2 4.2 0 0 1 19 10.5c0 5.5-7 10-7 10Z" />
+                    </svg>
+                </div>
 
                 <h3>Donation records will appear here</h3>
 
                 <p>
-                    Your verified donation history, hospital details
-                    and recipient references will be displayed here.
+                    Your verified donation history, hospital details, and recipient references will be
+                    displayed here once verified records are available.
                 </p>
-
             </div>
-
         </section>
 
-
         <!-- PROFILE DETAILS -->
-        <section id="profile-section" class="dashboard-section dashboard-panel">
-
+        <section id="profile-section" class="dashboard-section dashboard-panel" aria-labelledby="profile-section-title">
             <div class="section-heading">
                 <div>
-                    <h2>Account information</h2>
+                    <h2 id="profile-section-title">Account information</h2>
                     <p>Your registered Blood Donor Finder account.</p>
                 </div>
             </div>
 
-
             <!-- PROFILE PHOTO UPLOAD -->
             <div class="profile-photo-settings">
-
                 <div class="profile-photo-preview">
                     <img id="profile-photo-preview" src="" alt="Profile photo" hidden>
-                    <span id="profile-photo-placeholder">♥</span>
+                    <span id="profile-photo-placeholder" aria-hidden="true">
+                        <svg class="icon icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="8" r="4" />
+                            <path d="M5 20a7 7 0 0 1 14 0" />
+                        </svg>
+                    </span>
                 </div>
 
                 <div class="profile-photo-controls">
                     <h3>Profile photo</h3>
                     <p class="muted">Upload a JPG, PNG or WEBP image (maximum 3 MB).</p>
 
+                    <label for="profile-photo-input" class="visually-hidden">Choose profile photo</label>
                     <input type="file" id="profile-photo-input" accept="image/jpeg,image/png,image/webp">
 
-                    <button type="button" id="upload-profile-photo" class="btn btn-primary">
-                        Upload photo
-                    </button>
+                    <div class="profile-photo-actions">
+                        <button type="button" id="upload-profile-photo" class="btn btn-primary">
+                            Upload photo
+                        </button>
 
-                    <button type="button" id="remove-profile-photo" class="btn btn-secondary">
-                        Remove photo
-                    </button>
+                        <button type="button" id="remove-profile-photo" class="btn btn-secondary">
+                            Remove photo
+                        </button>
+                    </div>
 
-                    <p id="profile-photo-message" class="form-message" aria-live="polite"></p>
+                    <p id="profile-photo-message" class="form-message" role="status" aria-live="polite"></p>
                 </div>
-
             </div>
 
-
             <div class="profile-details-list">
-
                 <div>
                     <span>Full name</span>
                     <strong id="profile-full-name">Loading...</strong>
@@ -364,17 +384,12 @@
                     <span>Account type</span>
                     <strong id="profile-role">Loading...</strong>
                 </div>
-
             </div>
-
         </section>
-
 
         <!-- FOOTER -->
         <footer class="dashboard-footer">
-            <p>
-                Blood Donor Finder · Connecting donors, saving lives.
-            </p>
+            <p>Blood Donor Finder · Connecting donors, saving lives.</p>
         </footer>
 
     </main>
