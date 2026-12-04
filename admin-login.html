@@ -1,1 +1,79 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Administrator sign in | Blood Donor Finder</title><link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/panel.css"><script src="js/config.js"></script><script src="js/auth.js" defer></script></head><body><header class="topbar"><a href="index.html">Blood Donor Finder</a><a href="login.html">User sign in</a></header><main class="auth-wrap"><section class="auth-card"><h1>Administrator sign in</h1><p>Restricted access for authorised administrators.</p><form id="auth-form" data-mode="admin"><div class="field"><label for="email">Admin email</label><input id="email" name="email" type="email" autocomplete="username" required></div><div class="field"><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required><button class="password-toggle" type="button" data-password-toggle="password" aria-pressed="false">Show</button></div><p id="form-message" class="form-message" aria-live="polite"></p><button class="btn btn-primary" type="submit">Sign in to admin panel</button></form></section></main></body></html>
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="theme-color" content="#9e193c">
+    <meta name="description" content="Administrator sign in for authorized Blood Donor Finder operators.">
+
+    <title>Administrator sign in | Blood Donor Finder</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/panel.css">
+    <script src="js/config.js"></script>
+    <script src="js/auth.js" defer></script>
+</head>
+
+<body class="auth-page">
+
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
+    <header class="topbar">
+        <a href="index.html" class="logo" aria-label="Blood Donor Finder home">
+            <span class="logo-mark" aria-hidden="true">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 2.5C12 2.5 5 10.2 5 14.8a7 7 0 0 0 14 0C19 10.2 12 2.5 12 2.5Z" />
+                    <path d="M12 11.5v5" />
+                    <path d="M9.5 14h5" />
+                </svg>
+            </span>
+            <span class="logo-text">Blood Donor <strong>Finder</strong></span>
+        </a>
+
+        <a href="login.html" class="topbar-nav-link">User sign in</a>
+    </header>
+
+    <main id="main-content" class="auth-wrap" tabindex="-1">
+        <section class="auth-card" aria-labelledby="admin-login-heading">
+            <div class="auth-card-header">
+                <span class="eyebrow-badge">Restricted Access</span>
+                <h1 id="admin-login-heading">Administrator sign in</h1>
+                <p class="auth-card-subtitle">Restricted access for authorised administrators.</p>
+            </div>
+
+            <form id="auth-form" data-mode="admin">
+                <div class="field">
+                    <label for="email">Admin email</label>
+                    <input id="email" name="email" type="email" autocomplete="username" autocorrect="off"
+                        autocapitalize="none" spellcheck="false" placeholder="admin@example.com" required>
+                </div>
+
+                <div class="field">
+                    <label for="password">Password</label>
+                    <div class="password-input-wrap">
+                        <input id="password" name="password" type="password" autocomplete="current-password"
+                            placeholder="Enter password" required>
+                        <button class="password-toggle" type="button" data-password-toggle="password"
+                            aria-pressed="false">Show</button>
+                    </div>
+                </div>
+
+                <p id="form-message" class="form-message" role="status" aria-live="polite"></p>
+
+                <button class="btn btn-primary auth-submit" type="submit">Sign in to admin panel</button>
+            </form>
+
+            <div class="auth-links">
+                <a href="login.html">Standard user sign in</a>
+                <a href="index.html">Back to home</a>
+            </div>
+        </section>
+    </main>
+
+</body>
+
+</html>
