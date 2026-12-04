@@ -1,18 +1,18 @@
-
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <meta name="theme-color" content="#8f1738">
-    <meta
-        name="description"
-        content="Search the Blood Donor Finder directory by blood group, state and district."
-    >
+    <meta name="theme-color" content="#9e193c">
+    <meta name="description"
+        content="Search the Blood Donor Finder directory by blood group, state and district.">
 
     <title>Find a Blood Donor | Blood Donor Finder</title>
 
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="css/style.css">
     <script src="js/config.js"></script>
     <script src="js/script.js" defer></script>
@@ -21,348 +21,286 @@
 
 <body data-page="find-donor">
 
-    <!-- Main navigation -->
-    <header>
-        <nav class="navbar" aria-label="Main navigation">
+    <a href="#main-content" class="skip-link">Skip to main content</a>
 
-            <a
-                href="index.html"
-                class="logo"
-                aria-label="Blood Donor Finder home"
-            >
-                Blood Donor Finder
+    <!-- Primary Site Header -->
+    <header class="site-header">
+        <nav class="navbar" aria-label="Primary">
+
+            <a href="index.html" class="logo" aria-label="Blood Donor Finder home">
+                <span class="logo-mark" aria-hidden="true">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 2.5C12 2.5 5 10.2 5 14.8a7 7 0 0 0 14 0C19 10.2 12 2.5 12 2.5Z" />
+                        <path d="M12 11.5v5" />
+                        <path d="M9.5 14h5" />
+                    </svg>
+                </span>
+                <span class="logo-text">Blood Donor <strong>Finder</strong></span>
             </a>
 
-            <ul class="nav-links">
-                <li>
-                    <a href="index.html">Home</a>
-                </li>
-                <li>
-                    <a href="find-donor.html" aria-current="page">
-                        Find Donor
-                    </a>
-                </li>
-                <li>
-                    <a href="register.html">Become a Donor</a>
-                </li>
-                <li>
-                    <a href="emergency.html">Blood Request</a>
-                </li>
-                <li>
-                    <a href="about.html">About Project</a>
-                </li>
+            <button type="button" class="nav-toggle" id="nav-toggle" aria-label="Toggle navigation menu"
+                aria-expanded="false" aria-controls="primary-nav-menu">
+                <svg class="icon icon-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="4" y1="7" x2="20" y2="7" />
+                    <line x1="4" y1="12" x2="20" y2="12" />
+                    <line x1="4" y1="17" x2="20" y2="17" />
+                </svg>
+                <svg class="icon icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="18" y1="6" x2="6" y2="18" />
+                    <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+            </button>
+
+            <ul id="primary-nav-menu" class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="find-donor.html" aria-current="page">Find Donor</a></li>
+                <li><a href="register.html">Become a Donor</a></li>
+                <li><a href="emergency.html">Blood Request</a></li>
+                <li><a href="about.html">About</a></li>
                 <li><a href="login.html">Sign in</a></li>
-                </ul>
+            </ul>
 
         </nav>
     </header>
 
-    <main id="main-content">
+    <main id="main-content" tabindex="-1">
 
-        <!-- Page introduction -->
-        <section class="hero" aria-labelledby="page-title">
+        <!-- Page Header -->
+        <section class="page-header-band" aria-labelledby="page-title">
+            <div class="page-header-shell is-narrow">
+                <span class="eyebrow-badge">Donor Directory Search</span>
 
-            <p class="tagline">
-                CONNECTING PEOPLE WHO NEED HELP
-            </p>
+                <h1 id="page-title">Find a blood donor</h1>
 
-            <h1 id="page-title">
-                Find a blood donor
-            </h1>
-
-            <p>
-                Search the available donor directory by blood
-                group and location. Review matching records
-                and confirm availability directly with the donor.
-            </p>
-
-            <div class="hero-buttons">
-                <a href="#donor-search" class="btn btn-primary">
-                    Search Directory ↓
-                </a>
-
-                <a href="register.html" class="btn btn-secondary">
-                    Become a Donor
-                </a>
-            </div>
-
-        </section>
-
-        <!-- Important information -->
-        <section
-            class="about-section"
-            aria-label="Important information"
-        >
-            <article class="about-card">
-
-                <h2>Before you search</h2>
-
-                <p>
-                    Search results depend on the information
-                    available in the donor directory. A matching
-                    record does not guarantee that a donor is
-                    currently available or medically eligible.
+                <p class="page-header-lead">
+                    Search the available donor directory by blood group, state, and district.
+                    Review matching records and send a contact request or confirm availability directly.
                 </p>
 
-                <p>
-                    For a medical emergency, contact local
-                    emergency services or an appropriate
-                    healthcare facility immediately. Do not
-                    wait for a website response.
-                </p>
-
-            </article>
-        </section>
-
-        <!-- Donor search form -->
-        <section
-            class="search-section"
-            id="donor-search"
-            aria-labelledby="search-title"
-        >
-
-            <h2 id="search-title">
-                Search the directory
-            </h2>
-
-            <p class="form-intro">
-                Choose one or more filters to narrow your search.
-                Leave the filters empty to search without
-                restrictions.
-            </p>
-
-            <form
-                id="search-form"
-                class="search-form"
-                role="search"
-            >
-
-                <!-- Blood group and state -->
-                <div class="form-row">
-
-                    <div class="form-group">
-                        <label for="blood-group">
-                            Blood group
-                        </label>
-
-                        <select
-                            id="blood-group"
-                            name="bloodGroup"
-                        >
-                            <option value="">All blood groups</option>
-                            <option value="A+">A positive (A+)</option>
-                            <option value="A-">A negative (A-)</option>
-                            <option value="B+">B positive (B+)</option>
-                            <option value="B-">B negative (B-)</option>
-                            <option value="AB+">AB positive (AB+)</option>
-                            <option value="AB-">AB negative (AB-)</option>
-                            <option value="O+">O positive (O+)</option>
-                            <option value="O-">O negative (O-)</option>
-                        </select>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="state">
-                            State or union territory
-                        </label>
-
-                        <select
-                            id="state"
-                            name="state"
-                        >
-                            <option value="">All states</option>
-                        </select>
-                    </div>
-
-                </div>
-
-                <!-- District -->
-                <div class="form-row">
-
-                    <div class="form-group">
-                        <label for="district">
-                            District or city
-                        </label>
-
-                        <select
-                            id="district"
-                            name="district"
-                            disabled
-                        >
-                            <option value="">
-                                Select a state first
-                            </option>
-                        </select>
-
-                        <p>
-                            Choose a state first to select
-                            a district.
-                        </p>
-                    </div>
-
-                </div>
-
-                <!-- Actions -->
-                <div class="hero-buttons">
-
-                    <button
-                        type="submit"
-                        class="btn btn-primary"
-                        id="search-submit"
-                    >
-                        Search Donors
-                    </button>
-
-                    <button
-                        type="reset"
-                        class="btn btn-secondary"
-                    >
-                        Clear Filters
-                    </button>
-
-                </div>
-
-            </form>
-
-        </section>
-
-        <!-- Live emergency requests -->
-        <section
-            class="search-section notifications-section"
-            aria-labelledby="notifications-heading"
-        >
-
-            <h2 id="notifications-heading">
-                Recent blood requests
-            </h2>
-
-            <p class="form-intro">
-                Requests submitted through this website, newest first.
-                Contact numbers appear partially masked here. If you have
-                consented to email alerts and this request matches your
-                blood group and area, you will receive the full contact
-                number by email.
-            </p>
-
-            <p
-                id="notifications-message"
-                class="results-message"
-                role="status"
-                aria-live="polite"
-                aria-atomic="true"
-            >
-                Loading recent blood requests...
-            </p>
-
-            <div
-                id="notifications-list"
-                class="notification-list"
-                aria-live="polite"
-                aria-busy="true"
-            >
-                <!-- Notification cards are rendered by js/script.js -->
-            </div>
-
-        </section>
-
-        <!-- Search results -->
-        <section
-            class="search-section results-section"
-            aria-labelledby="results-heading"
-        >
-
-            <h2 id="results-heading">
-                Donor directory
-            </h2>
-
-            <p
-                id="results-message"
-                class="results-message"
-                role="status"
-                aria-live="polite"
-                aria-atomic="true"
-            >
-                Loading available donor records...
-            </p>
-
-            <div
-                id="donors-grid"
-                class="donors-grid"
-                aria-live="polite"
-                aria-busy="true"
-            >
-                <!-- Donor cards are rendered by js/script.js -->
-            </div>
-
-        </section>
-
-        <!-- Become a donor -->
-        <section class="search-section">
-
-            <article class="about-card">
-
-                <h2>Can't find a matching donor?</h2>
-
-                <p>
-                    You can broaden your search or submit a
-                    blood request. If you are eligible and
-                    willing to donate, consider registering
-                    to help people searching the directory.
-                </p>
-
-                <div class="hero-buttons">
-
-                    <a
-                        href="register.html"
-                        class="btn btn-primary"
-                    >
-                        Register as a Donor
+                <div class="page-header-actions">
+                    <a href="#donor-search" class="btn btn-primary">
+                        Search Directory
+                        <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <line x1="12" y1="5" x2="12" y2="19" />
+                            <polyline points="19 12 12 19 5 12" />
+                        </svg>
                     </a>
 
-                    <a
-                        href="emergency.html"
-                        class="btn btn-secondary"
-                    >
-                        Submit Blood Request
+                    <a href="register.html" class="btn btn-secondary">
+                        Become a Donor
                     </a>
+                </div>
+            </div>
+        </section>
 
+        <div class="page-stack">
+
+            <!-- Before you search notice -->
+            <aside class="callout-banner callout-banner--warning" aria-label="Important information">
+                <div class="callout-icon" aria-hidden="true">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="9" />
+                        <line x1="12" y1="8" x2="12" y2="12" />
+                        <line x1="12" y1="16" x2="12.01" y2="16" />
+                    </svg>
                 </div>
 
-            </article>
+                <div>
+                    <h2>Before you search</h2>
+                    <p>
+                        Search results depend on the information available in the donor directory.
+                        A matching record does not guarantee that a donor is currently available or
+                        medically eligible.
+                    </p>
+                    <p>
+                        For a medical emergency, contact local emergency services or an appropriate
+                        healthcare facility immediately. Do not wait for a website response.
+                    </p>
+                </div>
+            </aside>
 
-        </section>
+            <!-- Donor search form -->
+            <section class="form-panel" id="donor-search" aria-labelledby="search-title">
+                <div class="form-panel-header">
+                    <h2 id="search-title">Search the directory</h2>
+                    <p class="form-intro">
+                        Choose one or more filters to narrow your search. Leave filters empty to browse
+                        all available donor listings.
+                    </p>
+                </div>
+
+                <search>
+                    <form id="search-form" class="search-form" role="search">
+                        <div class="search-filters-grid">
+
+                            <div class="form-group">
+                                <label for="blood-group">Blood group</label>
+                                <select id="blood-group" name="bloodGroup">
+                                    <option value="">All blood groups</option>
+                                    <option value="A+">A positive (A+)</option>
+                                    <option value="A-">A negative (A-)</option>
+                                    <option value="B+">B positive (B+)</option>
+                                    <option value="B-">B negative (B-)</option>
+                                    <option value="AB+">AB positive (AB+)</option>
+                                    <option value="AB-">AB negative (AB-)</option>
+                                    <option value="O+">O positive (O+)</option>
+                                    <option value="O-">O negative (O-)</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="state">State or union territory</label>
+                                <select id="state" name="state">
+                                    <option value="">All states</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="district">District or city</label>
+                                <select id="district" name="district" disabled aria-describedby="district-filter-hint">
+                                    <option value="">Select a state first</option>
+                                </select>
+                                <p id="district-filter-hint" class="field-hint">
+                                    Choose a state first to filter by district.
+                                </p>
+                            </div>
+
+                        </div>
+
+                        <div class="form-actions-row">
+                            <button type="submit" class="btn btn-primary" id="search-submit">
+                                <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <circle cx="11" cy="11" r="7" />
+                                    <line x1="20" y1="20" x2="16.2" y2="16.2" />
+                                </svg>
+                                Search Donors
+                            </button>
+
+                            <button type="reset" class="btn btn-secondary">
+                                Clear Filters
+                            </button>
+                        </div>
+                    </form>
+                </search>
+            </section>
+
+            <!-- Search results -->
+            <section class="form-panel results-section" aria-labelledby="results-heading">
+                <div class="form-panel-header">
+                    <h2 id="results-heading">Donor directory</h2>
+                    <p id="results-message" class="results-message" role="status" aria-live="polite"
+                        aria-atomic="true">
+                        Loading available donor records...
+                    </p>
+                </div>
+
+                <div id="donors-grid" class="donors-grid" aria-live="polite" aria-busy="true">
+                    <!-- Donor cards are rendered by js/script.js -->
+                </div>
+            </section>
+
+            <!-- Live emergency requests -->
+            <section class="form-panel notifications-section" aria-labelledby="notifications-heading">
+                <div class="form-panel-header">
+                    <h2 id="notifications-heading">Recent blood requests</h2>
+                    <p class="form-intro">
+                        Requests submitted through this website, newest first. Contact numbers appear
+                        partially masked here. If you have consented to email alerts and this request
+                        matches your blood group and area, you will receive the full contact number by email.
+                    </p>
+                    <p id="notifications-message" class="results-message" role="status" aria-live="polite"
+                        aria-atomic="true">
+                        Loading recent blood requests...
+                    </p>
+                </div>
+
+                <div id="notifications-list" class="notification-list" aria-live="polite" aria-busy="true">
+                    <!-- Notification cards are rendered by js/script.js -->
+                </div>
+            </section>
+
+            <!-- Fallback CTA -->
+            <aside class="callout-banner callout-banner--neutral" aria-labelledby="no-match-cta-title">
+                <div class="callout-icon" aria-hidden="true">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 20.5s-7-4.5-7-10a4.2 4.2 0 0 1 7-3.1A4.2 4.2 0 0 1 19 10.5c0 5.5-7 10-7 10Z" />
+                    </svg>
+                </div>
+
+                <div>
+                    <h2 id="no-match-cta-title">Can't find a matching donor?</h2>
+                    <p>
+                        You can broaden your search filters or submit an urgent blood request. If you are
+                        eligible and willing to donate, consider registering to help people searching the
+                        directory.
+                    </p>
+                    <div class="about-actions">
+                        <a href="register.html" class="btn btn-primary">Register as a Donor</a>
+                        <a href="emergency.html" class="btn btn-urgent-outline">Submit Blood Request</a>
+                    </div>
+                </div>
+            </aside>
+
+        </div>
 
     </main>
 
     <!-- Footer -->
-    <footer>
+    <footer class="site-footer">
+        <div class="footer-grid">
+            <div class="footer-brand">
+                <a href="index.html" class="logo" aria-label="Blood Donor Finder home">
+                    <span class="logo-mark" aria-hidden="true">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 2.5C12 2.5 5 10.2 5 14.8a7 7 0 0 0 14 0C19 10.2 12 2.5 12 2.5Z" />
+                            <path d="M12 11.5v5" />
+                            <path d="M9.5 14h5" />
+                        </svg>
+                    </span>
+                    <span class="logo-text">Blood Donor <strong>Finder</strong></span>
+                </a>
+                <p>
+                    A community-driven blood donor coordination platform connecting potential donors with
+                    people searching for support. Not a substitute for emergency medical services.
+                </p>
+            </div>
 
-        <p>
-            <strong>Blood Donor Finder</strong>
-        </p>
+            <div class="footer-col">
+                <h3>Platform</h3>
+                <ul class="footer-links">
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="find-donor.html">Find Donor</a></li>
+                    <li><a href="register.html">Become a Donor</a></li>
+                    <li><a href="emergency.html">Blood Request</a></li>
+                    <li><a href="about.html">About Project</a></li>
+                </ul>
+            </div>
 
-        <p>
-            A college project designed to connect people
-            with potential blood donors.
-        </p>
+            <div class="footer-col">
+                <h3>Account</h3>
+                <ul class="footer-links">
+                    <li><a href="login.html">Sign in</a></li>
+                    <li><a href="register-account.html">Create Account</a></li>
+                    <li><a href="dashboard.html">Dashboard</a></li>
+                    <li><a href="account-settings.html">Account Settings</a></li>
+                </ul>
+            </div>
+        </div>
 
-        <p>
-            <a href="index.html">Home</a>
-            &nbsp; · &nbsp;
-            <a href="find-donor.html">Find Donor</a>
-            &nbsp; · &nbsp;
-            <a href="register.html">Register</a>
-            &nbsp; · &nbsp;
-            <a href="emergency.html">Blood Request</a>
-            &nbsp; · &nbsp;
-            <a href="about.html">About</a>
-        </p>
-
-        <p>
-            &copy; 2026 Blood Donor Finder. College Project.
-        </p>
-
+        <div class="footer-bottom">
+            <span>&copy; 2026 Blood Donor Finder. Community Coordination Project.</span>
+            <span>Verify medical eligibility &amp; compatibility with qualified healthcare professionals.</span>
+        </div>
     </footer>
 
 </body>
+
 </html>

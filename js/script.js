@@ -386,6 +386,9 @@ async function initFindDonor() {
   function setGridBusy(busy) {
     if (grid) {
       grid.setAttribute("aria-busy", busy ? "true" : "false");
+      if (busy) {
+        grid.replaceChildren(createNotificationSkeletons(4));
+      }
     }
   }
 
@@ -1131,28 +1134,44 @@ function displayDonors(donors) {
   donors.forEach((donor) => {
     const card = document.createElement("article");
     card.className = "donor-card";
+
+    const cardHeader = document.createElement("div");
+    cardHeader.className = "donor-card-header";
+
     const heading = document.createElement("h3");
     heading.textContent = String(donor.name || "Donor");
+
     const blood = document.createElement("span");
     blood.className = "blood-group-badge";
     blood.textContent = String(donor.bloodGroup || "Not provided");
+
+    cardHeader.append(heading, blood);
+
+    const metaList = document.createElement("div");
+    metaList.className = "donor-meta-list";
+
     const age = document.createElement("p");
     age.className = "detail";
     age.textContent = `Age: ${donor.age ?? "Not provided"}`;
+
     const location = document.createElement("p");
     location.className = "detail";
     location.textContent = `District: ${String(donor.district || "Not provided")}, ${String(donor.state || "Not provided")}`;
+
     const contact = document.createElement("p");
     contact.className = "detail";
     contact.textContent = donor.phone
       ? `Contact: ${donor.phone} (partially hidden for privacy)`
       : "Contact details are not available.";
-    card.append(heading, blood, age, location, contact);
+
+    metaList.append(age, location, contact);
+    card.append(cardHeader, metaList);
 
     const requestButton = document.createElement("button");
     requestButton.type = "button";
     requestButton.className = "btn btn-primary contact-request-toggle";
     requestButton.textContent = donor.contactEnabled ? "Request Contact" : "Contact requests unavailable";
+    requestButton.setAttribute("aria-expanded", "false");
     requestButton.disabled = !donor.id || !donor.contactEnabled;
     if (!donor.contactEnabled) requestButton.title = "This donor has not opted in to contact requests.";
     card.appendChild(requestButton);
@@ -1171,6 +1190,8 @@ function displayDonors(donors) {
       <button class="btn btn-primary" type="submit">Send Request</button>`;
     requestButton.addEventListener("click", () => {
       form.hidden = !form.hidden;
+      const expanded = !form.hidden;
+      requestButton.setAttribute("aria-expanded", String(expanded));
       requestButton.textContent = form.hidden ? "Request Contact" : "Close Form";
     });
     form.addEventListener("submit", async (event) => {
@@ -1246,6 +1267,24 @@ function formatRelativeTime(isoString) {
   return `${days} day${days === 1 ? "" : "s"} ago`;
 }
 
+function createNotificationSkeletons(count = 2) {
+  const fragment = document.createDocumentFragment();
+
+  for (let i = 0; i < count; i += 1) {
+    const card = document.createElement("div");
+    card.className = "skeleton-card";
+    card.setAttribute("aria-hidden", "true");
+    card.innerHTML = `
+      <div class="skeleton-line w-40"></div>
+      <div class="skeleton-line w-75"></div>
+      <div class="skeleton-line w-60"></div>
+    `;
+    fragment.appendChild(card);
+  }
+
+  return fragment;
+}
+
 function displayNotifications(list) {
   const container =
     document.getElementById("notifications-list");
@@ -1271,15 +1310,25 @@ function displayNotifications(list) {
 
     const header = document.createElement("header");
 
+    const titleGroup = document.createElement("div");
+    titleGroup.className = "notification-title-group";
+
+    const bloodGroupText = String(item.bloodGroup || "Unknown");
+    const groupPill = document.createElement("span");
+    groupPill.className = "notification-group-pill";
+    groupPill.textContent = bloodGroupText;
+
     const heading = document.createElement("h3");
-    heading.textContent = `${String(item.bloodGroup || "Unknown")} blood needed`;
+    heading.textContent = `${bloodGroupText} blood needed`;
+
+    titleGroup.append(groupPill, heading);
 
     const time = document.createElement("time");
     time.className = "notification-time";
     time.dateTime = String(item.createdAt || "");
     time.textContent = formatRelativeTime(item.createdAt);
 
-    header.append(heading, time);
+    header.append(titleGroup, time);
 
     const location = document.createElement("p");
     location.textContent = `Location: ${String(item.location || "Not provided")}`;
@@ -1295,7 +1344,7 @@ function displayNotifications(list) {
 
       const note = document.createElement("small");
       note.textContent =
-        " (partial number — consenting donors receive the full number by email)";
+        "Partial number — consenting donors receive the full number by email";
 
       contactLine.appendChild(note);
 
@@ -1325,15 +1374,22 @@ function initNotifications() {
     document.getElementById("notifications-message");
 
   let refreshTimer = null;
+  let hasLoadedOnce = false;
 
   async function load() {
     container.setAttribute("aria-busy", "true");
+    if (!hasLoadedOnce) {
+      container.replaceChildren(createNotificationSkeletons(2));
+    }
 
     const list = await fetchNotificationsFromBackend();
 
     container.setAttribute("aria-busy", "false");
 
     if (list === null) {
+      if (!hasLoadedOnce) {
+        container.replaceChildren();
+      }
       setStatus(
         status,
         "Live requests could not be loaded. Please refresh to try again.",
@@ -1344,6 +1400,7 @@ function initNotifications() {
       return;
     }
 
+    hasLoadedOnce = true;
     displayNotifications(list);
 
     setStatus(
@@ -2346,9 +2403,54 @@ function setupDistrictDependent(stateSelect, districtSelect) {
   return populateDistricts;
 }
 
+function initMobileNav() {
+  const toggle = document.getElementById("nav-toggle");
+  const navbar = toggle ? toggle.closest(".navbar") : null;
+  const menu = document.getElementById("primary-nav-menu");
+
+  if (!toggle || !navbar || !menu) return;
+
+  const closeMenu = () => {
+    navbar.classList.remove("is-nav-open");
+    toggle.setAttribute("aria-expanded", "false");
+  };
+
+  toggle.addEventListener("click", () => {
+    const isOpen = navbar.classList.toggle("is-nav-open");
+    toggle.setAttribute("aria-expanded", String(isOpen));
+  });
+
+  menu.addEventListener("click", (event) => {
+    if (event.target.closest("a, button")) {
+      closeMenu();
+    }
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && navbar.classList.contains("is-nav-open")) {
+      closeMenu();
+      toggle.focus();
+    }
+  });
+
+  document.addEventListener("click", (event) => {
+    if (navbar.classList.contains("is-nav-open") && !navbar.contains(event.target)) {
+      closeMenu();
+    }
+  });
+
+  window.addEventListener("resize", () => {
+    if (window.innerWidth >= 900 && navbar.classList.contains("is-nav-open")) {
+      closeMenu();
+    }
+  });
+}
+
 // ---------- Initialize the correct page ----------
 
 document.addEventListener("DOMContentLoaded", () => {
+  initMobileNav();
+
   const page = document.body.dataset.page || "home";
 
   if (page === "find-donor") {
