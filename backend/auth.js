@@ -33,7 +33,9 @@ const upload = multer({
     if (allowedTypes.includes(file.mimetype)) {
       cb(null, true);
     } else {
-      cb(new Error('Only JPG, PNG and WEBP images are allowed.'));
+      const error = new Error('Only JPG, PNG and WEBP images are allowed.');
+      error.status = 400;
+      cb(error);
     }
   }
 });
@@ -1537,8 +1539,8 @@ router.post('/requests', requireUser, async (req, res) => {
      AND availability='available'
      AND contact_consent=TRUE AND is_active=TRUE
      AND (account_deactivated_until IS NULL
-          OR account_deactivated_until <= NOW())
-    [donorId]`
+          OR account_deactivated_until <= NOW())`,
+    [donorId]
   );
 
   if (!donor.rowCount) {
@@ -1934,6 +1936,17 @@ router.post('/reset-password', loginLimit, async (req, res) => {
 
 // ERROR HANDLER
 router.use((err, req, res, next) => {
+  if (err instanceof multer.MulterError) {
+    const message = err.code === 'LIMIT_FILE_SIZE'
+      ? 'Image size must be below 3 MB.'
+      : 'Invalid file upload request.';
+    return res.status(400).json({ success: false, error: message });
+  }
+
+  if (err && err.status === 400) {
+    return res.status(400).json({ success: false, error: err.message });
+  }
+
   console.error('[AUTH ROUTER]', err.message);
 
   res.status(500).json({

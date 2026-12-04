@@ -1,5 +1,5 @@
 (() => {
-  const API = window.BDF_API_URL || 'http://127.0.0.1:3000';
+  const API = window.BDF_API_URL || 'http://localhost:3000';
   const $ = (id) => document.getElementById(id);
   const message = (text, error = false) => {
     const el = $('form-message');
@@ -276,6 +276,9 @@
     window.google.accounts.id.initialize({ client_id: window.BDF_GOOGLE_CLIENT_ID, callback: window.handleGoogleCredential });
     window.google.accounts.id.renderButton(target, { type: 'standard', size: 'large', theme: 'outline', text: 'continue_with', shape: 'rectangular', width: 320 });
   };
+  if (window.__bdfGoogleLoaded || window.google?.accounts?.id) {
+    window.initGoogleSignIn();
+  }
   const logout = $('logout');
   if (logout) logout.addEventListener('click', async () => { try { await api('/logout', { method: 'POST', body: '{}' }); } finally { location.href = 'login.html'; } });
 

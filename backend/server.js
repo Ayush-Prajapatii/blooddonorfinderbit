@@ -387,7 +387,7 @@ app.get("/api/donors", async (req, res) => {
     const donors = await getRows(sheets, DONORS_SHEET);
     let accountDonors = [];
     if (authModule.pool) {
-      const result = await authModule.pool.query("SELECT id,name,age,blood_group,state,district,phone,availability FROM users WHERE role='donor' AND is_active=TRUE AND availability='available' AND contact_consent=TRUE ORDER BY created_at DESC LIMIT 200");
+      const result = await authModule.pool.query("SELECT id,name,age,blood_group,state,district,phone,availability FROM users WHERE role='donor' AND is_active=TRUE AND (account_deactivated_until IS NULL OR account_deactivated_until <= NOW()) AND availability='available' AND contact_consent=TRUE ORDER BY created_at DESC LIMIT 200");
       accountDonors = result.rows.map(d => ({ id:String(d.id), name:d.name, age:d.age, bloodGroup:d.blood_group, state:d.state, district:d.district, phone:d.phone ? `${d.phone.slice(0,2)}XXXXX${d.phone.slice(-3)}` : "", availability:d.availability, source:"account" }));
     }
     res.json({ success: true, donors: [...donors.map(publicDonor), ...accountDonors] });
@@ -411,7 +411,7 @@ app.get("/api/donors/search", async (req, res) => {
     ).map(publicDonor);
     let accountDonors = [];
     if (authModule.pool) {
-      const result = await authModule.pool.query(`SELECT id,name,age,blood_group,state,district,phone,availability FROM users WHERE role='donor' AND is_active=TRUE AND availability='available' AND contact_consent=TRUE AND ($1='' OR LOWER(blood_group)=LOWER($1)) AND ($2='' OR LOWER(state)=LOWER($2)) AND ($3='' OR LOWER(district)=LOWER($3)) ORDER BY created_at DESC LIMIT 200`,[bloodGroup,state,district]);
+      const result = await authModule.pool.query(`SELECT id,name,age,blood_group,state,district,phone,availability FROM users WHERE role='donor' AND is_active=TRUE AND (account_deactivated_until IS NULL OR account_deactivated_until <= NOW()) AND availability='available' AND contact_consent=TRUE AND ($1='' OR LOWER(blood_group)=LOWER($1)) AND ($2='' OR LOWER(state)=LOWER($2)) AND ($3='' OR LOWER(district)=LOWER($3)) ORDER BY created_at DESC LIMIT 200`,[bloodGroup,state,district]);
       accountDonors = result.rows.map(d => ({ id:String(d.id), name:d.name, age:d.age, bloodGroup:d.blood_group, state:d.state, district:d.district, phone:d.phone ? `${d.phone.slice(0,2)}XXXXX${d.phone.slice(-3)}` : "", availability:d.availability, source:"account" }));
     }
     const combined = [...matches, ...accountDonors];
