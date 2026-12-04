@@ -1131,9 +1131,14 @@ function displayDonors(donors) {
     return;
   }
   setStatus(message, `Found ${donors.length} donor(s).`, "success");
-  donors.forEach((donor) => {
+  donors.forEach((donor, index) => {
     const card = document.createElement("article");
-    card.className = "donor-card";
+    if (prefersReducedMotion()) {
+      card.className = "donor-card";
+    } else {
+      card.className = "donor-card is-entering";
+      card.style.setProperty("--card-index", String(Math.min(index, 8)));
+    }
 
     const cardHeader = document.createElement("div");
     cardHeader.className = "donor-card-header";
@@ -1285,7 +1290,7 @@ function createNotificationSkeletons(count = 2) {
   return fragment;
 }
 
-function displayNotifications(list) {
+function displayNotifications(list, animate = false) {
   const container =
     document.getElementById("notifications-list");
 
@@ -1304,9 +1309,14 @@ function displayNotifications(list) {
     return;
   }
 
-  list.forEach((item) => {
+  const shouldAnimate = animate && !prefersReducedMotion();
+
+  list.forEach((item, index) => {
     const article = document.createElement("article");
-    article.className = "notification-item";
+    article.className = shouldAnimate ? "notification-item is-entering" : "notification-item";
+    if (shouldAnimate) {
+      article.style.setProperty("--card-index", String(Math.min(index, 6)));
+    }
 
     const header = document.createElement("header");
 
@@ -1400,8 +1410,9 @@ function initNotifications() {
       return;
     }
 
+    const shouldAnimate = !hasLoadedOnce;
     hasLoadedOnce = true;
-    displayNotifications(list);
+    displayNotifications(list, shouldAnimate);
 
     setStatus(
       status,
@@ -2512,27 +2523,29 @@ function initScrollReveal() {
   }
 
   document.documentElement.classList.add("has-scroll-reveal");
-  const viewportHeight = window.innerHeight || document.documentElement.clientHeight || 900;
+  const revealAboveOrInView = () => {
+    const vh = window.innerHeight || document.documentElement.clientHeight || 900;
+    targets.forEach((target) => {
+      if (target.classList.contains("is-revealed")) return;
+      const rect = target.getBoundingClientRect();
+      if (rect.top <= vh * 0.96) {
+        target.classList.add("is-revealed");
+        observer.unobserve(target);
+      }
+    });
+  };
 
   const observer = new IntersectionObserver(
     (entries) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        entry.target.classList.add("is-revealed");
-        observer.unobserve(entry.target);
-      });
+      if (entries.some((entry) => entry.isIntersecting)) {
+        revealAboveOrInView();
+      }
     },
-    { threshold: 0.08, rootMargin: "0px 0px -32px 0px" }
+    { threshold: 0.05, rootMargin: "0px 0px -24px 0px" }
   );
 
-  targets.forEach((target) => {
-    const rect = target.getBoundingClientRect();
-    if (rect.top <= viewportHeight * 0.94) {
-      target.classList.add("is-revealed");
-    } else {
-      observer.observe(target);
-    }
-  });
+  targets.forEach((target) => observer.observe(target));
+  revealAboveOrInView();
 }
 
 /**

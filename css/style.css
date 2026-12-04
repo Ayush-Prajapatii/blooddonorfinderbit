@@ -657,6 +657,30 @@ body > header:not(.topbar):not(.dashboard-topbar),
   }
 }
 
+.eyebrow-badge--urgent {
+  background: var(--color-danger-soft);
+  border-color: var(--color-danger-border);
+  color: var(--color-danger);
+}
+
+.pulse-dot--urgent {
+  background: var(--color-danger);
+  box-shadow: 0 0 0 0 rgba(200, 30, 30, 0.42);
+  animation: pulse-ring-urgent 2.4s infinite;
+}
+
+@keyframes pulse-ring-urgent {
+  0% {
+    box-shadow: 0 0 0 0 rgba(200, 30, 30, 0.42);
+  }
+  70% {
+    box-shadow: 0 0 0 8px rgba(200, 30, 30, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(200, 30, 30, 0);
+  }
+}
+
 /* ---------- Landing Hero (Healthcare Product Grade) ---------- */
 
 .hero-band {
@@ -1765,6 +1789,7 @@ legend {
   margin-top: var(--space-4);
   font-size: 0.9375rem;
   font-weight: 600;
+  transition: color var(--duration-fast) ease;
 }
 
 .results-message.error,
@@ -1926,6 +1951,27 @@ legend {
   display: none;
 }
 
+.contact-request-form:not([hidden]) {
+  animation: fade-content-in 200ms var(--ease-out) both;
+}
+
+.donor-card.is-entering,
+.notification-item.is-entering {
+  animation: card-enter 280ms var(--ease-out) both;
+  animation-delay: calc(var(--card-index, 0) * 35ms);
+}
+
+@keyframes card-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 .contact-request-form h4 {
   margin: 0 0 6px;
 }
@@ -1975,6 +2021,13 @@ legend {
   border-bottom: 1px solid var(--color-border);
 }
 
+.page-header-band--urgent {
+  background:
+    radial-gradient(circle at 88% 12%, rgba(200, 30, 30, 0.075), transparent 46%),
+    radial-gradient(circle at 12% 88%, rgba(15, 23, 42, 0.025), transparent 42%),
+    linear-gradient(180deg, #ffffff 0%, var(--color-bg) 100%);
+}
+
 .page-header-shell {
   width: min(100% - 2rem, var(--container-width));
   margin-inline: auto;
@@ -1982,6 +2035,22 @@ legend {
   flex-direction: column;
   align-items: flex-start;
   gap: var(--space-3);
+}
+
+.page-header-shell > * {
+  animation: fade-content-in 320ms var(--ease-out) both;
+}
+
+.page-header-shell > *:nth-child(2) {
+  animation-delay: 45ms;
+}
+
+.page-header-shell > *:nth-child(3) {
+  animation-delay: 90ms;
+}
+
+.page-header-shell > *:nth-child(4) {
+  animation-delay: 135ms;
 }
 
 .page-header-shell.is-narrow {
@@ -2424,6 +2493,16 @@ legend {
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-xs);
+  transition:
+    transform var(--duration-normal) var(--ease-out),
+    box-shadow var(--duration-normal) var(--ease-out),
+    border-color var(--duration-fast) ease;
+}
+
+.registration-benefit:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-sm);
+  border-color: var(--color-border-strong);
 }
 
 .registration-benefit h3 {

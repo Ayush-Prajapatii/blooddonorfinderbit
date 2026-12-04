@@ -69,9 +69,12 @@
   <main id="main-content" tabindex="-1">
 
     <!-- Page Header -->
-    <section class="page-header-band" aria-labelledby="emergency-page-title">
+    <section class="page-header-band page-header-band--urgent" aria-labelledby="emergency-page-title">
       <div class="page-header-shell is-narrow">
-        <span class="eyebrow-badge">Blood Request Support</span>
+        <span class="eyebrow-badge eyebrow-badge--urgent">
+          <span class="pulse-dot pulse-dot--urgent" aria-hidden="true"></span>
+          Blood Request Support
+        </span>
 
         <h1 id="emergency-page-title">Request a blood donor.</h1>
 
@@ -85,7 +88,7 @@
     <div class="page-stack">
 
       <!-- Medical emergency notice -->
-      <aside class="callout-banner callout-banner--urgent" aria-labelledby="urgent-notice-title">
+      <aside class="callout-banner callout-banner--urgent" data-reveal aria-labelledby="urgent-notice-title">
         <div class="callout-icon" aria-hidden="true">
           <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
             stroke-linecap="round" stroke-linejoin="round">
@@ -105,7 +108,7 @@
       </aside>
 
       <!-- Request form -->
-      <div class="emergency-panel">
+      <div class="emergency-panel" data-reveal>
         <div class="form-panel-header">
           <h2>Blood request details</h2>
           <p class="form-intro">
