@@ -2446,10 +2446,136 @@ function initMobileNav() {
   });
 }
 
+// ---------- Subtle Motion Enhancements ----------
+
+function prefersReducedMotion() {
+  return Boolean(
+    window.matchMedia &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
+}
+
+/**
+ * BlurText-inspired one-shot word entrance for [data-blur-text] headings.
+ * Preserves full screen-reader text via aria-label and child styling spans.
+ */
+function initBlurText() {
+  if (prefersReducedMotion()) return;
+
+  document.querySelectorAll("[data-blur-text]").forEach((heading) => {
+    if (heading.dataset.blurInitialized === "true") return;
+    const accessibleText = heading.textContent.replace(/\s+/g, " ").trim();
+    if (!accessibleText) return;
+
+    heading.setAttribute("aria-label", accessibleText);
+    heading.dataset.blurInitialized = "true";
+
+    let wordIndex = 0;
+
+    function wrapTextNode(node) {
+      const parts = node.textContent.split(/(\s+)/);
+      const fragment = document.createDocumentFragment();
+      parts.forEach((part) => {
+        if (!part) return;
+        if (/^\s+$/.test(part)) {
+          fragment.appendChild(document.createTextNode(" "));
+          return;
+        }
+        const span = document.createElement("span");
+        span.className = "blur-word";
+        span.setAttribute("aria-hidden", "true");
+        span.style.setProperty("--word-index", String(wordIndex++));
+        span.textContent = part;
+        fragment.appendChild(span);
+      });
+      node.parentNode.replaceChild(fragment, node);
+    }
+
+    const walker = document.createTreeWalker(heading, NodeFilter.SHOW_TEXT);
+    const textNodes = [];
+    let current;
+    while ((current = walker.nextNode())) {
+      if (current.textContent.trim()) textNodes.push(current);
+    }
+    textNodes.forEach(wrapTextNode);
+  });
+}
+
+/**
+ * FadeContent-inspired one-shot scroll reveal for [data-reveal] sections.
+ * Content remains visible when JavaScript fails or reduced motion is enabled.
+ */
+function initScrollReveal() {
+  const targets = Array.from(document.querySelectorAll("[data-reveal]"));
+  if (!targets.length || prefersReducedMotion() || !("IntersectionObserver" in window)) {
+    return;
+  }
+
+  document.documentElement.classList.add("has-scroll-reveal");
+  const viewportHeight = window.innerHeight || document.documentElement.clientHeight || 900;
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add("is-revealed");
+        observer.unobserve(entry.target);
+      });
+    },
+    { threshold: 0.08, rootMargin: "0px 0px -32px 0px" }
+  );
+
+  targets.forEach((target) => {
+    const rect = target.getBoundingClientRect();
+    if (rect.top <= viewportHeight * 0.94) {
+      target.classList.add("is-revealed");
+    } else {
+      observer.observe(target);
+    }
+  });
+}
+
+/**
+ * Magnet-inspired tactile hover nudge (clamped to +/-3px) for desktop fine pointers.
+ */
+function initMagneticButtons() {
+  if (
+    prefersReducedMotion() ||
+    !window.matchMedia ||
+    !window.matchMedia("(hover: hover) and (pointer: fine)").matches
+  ) {
+    return;
+  }
+
+  const clampPull = (value) => Math.max(-3, Math.min(3, value));
+
+  document.querySelectorAll("[data-magnetic]").forEach((button) => {
+    const reset = () => {
+      button.style.setProperty("--mag-x", "0px");
+      button.style.setProperty("--mag-y", "0px");
+    };
+
+    button.addEventListener("pointermove", (event) => {
+      const rect = button.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const offsetX = clampPull(((event.clientX - rect.left) / rect.width - 0.5) * 6);
+      const offsetY = clampPull(((event.clientY - rect.top) / rect.height - 0.5) * 6);
+      button.style.setProperty("--mag-x", `${offsetX.toFixed(2)}px`);
+      button.style.setProperty("--mag-y", `${offsetY.toFixed(2)}px`);
+    });
+
+    button.addEventListener("pointerleave", reset);
+    button.addEventListener("blur", reset);
+  });
+}
+
 // ---------- Initialize the correct page ----------
 
 document.addEventListener("DOMContentLoaded", () => {
   initMobileNav();
+  initBlurText();
+  initScrollReveal();
+  initMagneticButtons();
 
   const page = document.body.dataset.page || "home";
 
