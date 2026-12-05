@@ -379,9 +379,8 @@ async function initFindDonor() {
     districtInput
   );
 
-  // Remembers the unfiltered listing so "Clear Filters" can restore it
-  // without spending another backend call.
   let fullListing = [];
+  let searchInFlight = false;
 
   function setGridBusy(busy) {
     if (grid) {
@@ -392,32 +391,9 @@ async function initFindDonor() {
     }
   }
 
-  setGridBusy(true);
-  setStatus(message, "Loading donor listings...");
-
-  const donors = await fetchDonorsFromBackend();
-
-  if (donors === null) {
-    fullListing = [];
-    setGridBusy(false);
-
-    displayDonors([]);
-
-    setStatus(
-      message,
-      "Donor listings could not be loaded. Check your connection and try again.",
-      "error"
-    );
-
-  } else {
-    fullListing = donors;
-    setGridBusy(false);
-
-    displayDonors(donors);
-  }
-
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
+    searchInFlight = true;
 
     const restoreButton = setButtonBusy(
       form,
@@ -436,9 +412,10 @@ async function initFindDonor() {
 
     setGridBusy(false);
     restoreButton();
+    searchInFlight = false;
 
     if (results === null) {
-      displayDonors([]);
+      displayDonors([], { animate: true });
 
       setStatus(
         message,
@@ -449,7 +426,7 @@ async function initFindDonor() {
       return;
     }
 
-    displayDonors(results);
+    displayDonors(results, { animate: true });
   });
 
   // A native reset restores the select boxes but never fires "change",
@@ -467,10 +444,35 @@ async function initFindDonor() {
       );
 
       if (fullListing.length > 0) {
-        displayDonors(fullListing);
+        displayDonors(fullListing, { animate: false });
       }
     }, 0);
   });
+
+  setGridBusy(true);
+  setStatus(message, "Loading donor listings...");
+
+  const donors = await fetchDonorsFromBackend();
+  if (searchInFlight) return;
+
+  if (donors === null) {
+    fullListing = [];
+    setGridBusy(false);
+
+    displayDonors([], { animate: false });
+
+    setStatus(
+      message,
+      "Donor listings could not be loaded. Check your connection and try again.",
+      "error"
+    );
+
+  } else {
+    fullListing = donors;
+    setGridBusy(false);
+
+    displayDonors(donors, { animate: true });
+  }
 }
 
 // ---------- Register donor page ----------
@@ -1121,23 +1123,42 @@ function highlightActiveNav() {
   });
 }
 
-function displayDonors(donors) {
+let lastDonorRenderSignature = "";
+
+function displayDonors(donors, options = {}) {
   const grid = document.getElementById("donors-grid");
   const message = document.getElementById("results-message");
   if (!grid) return;
   grid.replaceChildren();
   if (!Array.isArray(donors) || donors.length === 0) {
+    lastDonorRenderSignature = "";
     setStatus(message, "No donors found matching your criteria.", "error");
+    if (window.BDFMotion?.createEmptyStateGraphic) {
+      grid.appendChild(
+        window.BDFMotion.createEmptyStateGraphic(
+          "donors",
+          "No donors found matching your criteria."
+        )
+      );
+    }
     return;
   }
+
+  const signature = donors.map((d) => `${d.id || d.name}:${d.bloodGroup}:${d.district}`).join("|");
+  const shouldAnimate = options.animate !== false && signature !== lastDonorRenderSignature;
+  lastDonorRenderSignature = signature;
+
+  const useGsap = Boolean(window.BDFMotion && typeof window.gsap !== "undefined");
+  const shouldCssAnimate = shouldAnimate && !useGsap && !prefersReducedMotion();
+
   setStatus(message, `Found ${donors.length} donor(s).`, "success");
   donors.forEach((donor, index) => {
     const card = document.createElement("article");
-    if (prefersReducedMotion()) {
-      card.className = "donor-card";
-    } else {
+    if (shouldCssAnimate) {
       card.className = "donor-card is-entering";
       card.style.setProperty("--card-index", String(Math.min(index, 8)));
+    } else {
+      card.className = "donor-card";
     }
 
     const cardHeader = document.createElement("div");
@@ -1155,19 +1176,28 @@ function displayDonors(donors) {
     const metaList = document.createElement("div");
     metaList.className = "donor-meta-list";
 
-    const age = document.createElement("p");
-    age.className = "detail";
-    age.textContent = `Age: ${donor.age ?? "Not provided"}`;
+    const makeMeta = (iconName, label) => {
+      const p = document.createElement("p");
+      p.className = "detail";
+      const icon = document.createElement("i");
+      icon.setAttribute("data-lucide", iconName);
+      icon.className = "icon icon-sm";
+      icon.setAttribute("aria-hidden", "true");
+      p.append(icon, document.createTextNode(label));
+      return p;
+    };
 
-    const location = document.createElement("p");
-    location.className = "detail";
-    location.textContent = `District: ${String(donor.district || "Not provided")}, ${String(donor.state || "Not provided")}`;
-
-    const contact = document.createElement("p");
-    contact.className = "detail";
-    contact.textContent = donor.phone
-      ? `Contact: ${donor.phone} (partially hidden for privacy)`
-      : "Contact details are not available.";
+    const age = makeMeta("calendar", `Age: ${donor.age ?? "Not provided"}`);
+    const location = makeMeta(
+      "map-pin",
+      `District: ${String(donor.district || "Not provided")}, ${String(donor.state || "Not provided")}`
+    );
+    const contact = makeMeta(
+      "phone",
+      donor.phone
+        ? `Contact: ${donor.phone} (partially hidden for privacy)`
+        : "Contact details are not available."
+    );
 
     metaList.append(age, location, contact);
     card.append(cardHeader, metaList);
@@ -1175,7 +1205,13 @@ function displayDonors(donors) {
     const requestButton = document.createElement("button");
     requestButton.type = "button";
     requestButton.className = "btn btn-primary contact-request-toggle";
-    requestButton.textContent = donor.contactEnabled ? "Request Contact" : "Contact requests unavailable";
+    const btnIcon = document.createElement("i");
+    btnIcon.setAttribute("data-lucide", donor.contactEnabled ? "mail" : "shield-alert");
+    btnIcon.className = "icon icon-sm";
+    btnIcon.setAttribute("aria-hidden", "true");
+    const btnLabel = document.createElement("span");
+    btnLabel.textContent = donor.contactEnabled ? "Request Contact" : "Contact requests unavailable";
+    requestButton.append(btnIcon, btnLabel);
     requestButton.setAttribute("aria-expanded", "false");
     requestButton.disabled = !donor.id || !donor.contactEnabled;
     if (!donor.contactEnabled) requestButton.title = "This donor has not opted in to contact requests.";
@@ -1192,12 +1228,16 @@ function displayDonors(donors) {
       <label>Your email<input name="email" type="email" maxlength="254" required autocomplete="email"></label>
       <label>Message (optional)<textarea name="message" maxlength="1000" rows="3" placeholder="Briefly explain why you want to contact this donor"></textarea></label>
       <p class="contact-request-status" role="status" aria-live="polite"></p>
-      <button class="btn btn-primary" type="submit">Send Request</button>`;
+      <button class="btn btn-primary" type="submit"><i data-lucide="send" class="icon icon-sm" aria-hidden="true"></i><span>Send Request</span></button>`;
     requestButton.addEventListener("click", () => {
       form.hidden = !form.hidden;
       const expanded = !form.hidden;
       requestButton.setAttribute("aria-expanded", String(expanded));
-      requestButton.textContent = form.hidden ? "Request Contact" : "Close Form";
+      btnLabel.textContent = form.hidden ? "Request Contact" : "Close Form";
+      if (expanded) {
+        window.BDFMotion?.animateReveal?.(form);
+        window.BDFMotion?.refreshLucideIcons?.(form);
+      }
     });
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
@@ -1240,6 +1280,14 @@ function displayDonors(donors) {
     card.appendChild(form);
     grid.appendChild(card);
   });
+
+  window.BDFMotion?.refreshLucideIcons(grid);
+  if (shouldAnimate && useGsap) {
+    window.BDFMotion.animateCards(grid.querySelectorAll(".donor-card"), {
+      y: 14,
+      staggerAmount: 0.25
+    });
+  }
 }
 
 // ---------- Notifications ----------

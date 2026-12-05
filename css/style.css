@@ -1911,10 +1911,15 @@ legend {
 
 .donor-card .detail {
   display: flex;
-  align-items: baseline;
-  gap: 6px;
+  align-items: center;
+  gap: 8px;
   font-size: 0.92rem;
   color: var(--color-text-secondary);
+}
+
+.donor-card .detail .lucide {
+  color: var(--color-primary);
+  opacity: 0.85;
 }
 
 .donor-card .blood-group,
@@ -2059,22 +2064,6 @@ legend {
   flex-direction: column;
   align-items: flex-start;
   gap: var(--space-3);
-}
-
-.page-header-shell > * {
-  animation: fade-content-in 320ms var(--ease-out) both;
-}
-
-.page-header-shell > *:nth-child(2) {
-  animation-delay: 45ms;
-}
-
-.page-header-shell > *:nth-child(3) {
-  animation-delay: 90ms;
-}
-
-.page-header-shell > *:nth-child(4) {
-  animation-delay: 135ms;
 }
 
 .page-header-shell.is-narrow {
@@ -2279,6 +2268,9 @@ legend {
 .form-section-title,
 .registration-section-title,
 .emergency-section-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   margin: var(--space-8) 0 var(--space-4);
   padding-bottom: var(--space-3);
   border-bottom: 1px solid var(--color-border);
@@ -2286,6 +2278,22 @@ legend {
   font-weight: 700;
   color: var(--color-text);
   letter-spacing: -0.015em;
+}
+
+.registration-section-title .lucide,
+.emergency-section-title .lucide {
+  color: var(--color-primary);
+}
+
+.emergency-submit {
+  width: 100%;
+  min-height: 52px;
+  font-size: 1rem;
+  box-shadow: 0 8px 20px rgba(200, 30, 30, 0.2);
+}
+
+.emergency-submit:hover {
+  box-shadow: 0 10px 24px rgba(200, 30, 30, 0.28);
 }
 
 .form-section-title:first-of-type,
@@ -2621,6 +2629,63 @@ legend {
   gap: 6px;
 }
 
+/* Editorial Architecture Visual & Timeline (About Page) */
+
+.architecture-diagram-card {
+  margin-bottom: var(--space-5);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-xs);
+}
+
+.architecture-diagram-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.architecture-timeline-wrap {
+  position: relative;
+}
+
+.architecture-timeline {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0 0 0 var(--space-6);
+  list-style: none;
+}
+
+.architecture-timeline-rail {
+  position: absolute;
+  left: 7px;
+  top: 18px;
+  bottom: 18px;
+  width: 2px;
+  background: linear-gradient(180deg, var(--color-primary), var(--color-border-strong));
+  border-radius: 2px;
+}
+
+.architecture-timeline li {
+  position: relative;
+}
+
+.architecture-timeline li::before {
+  content: "";
+  position: absolute;
+  left: calc(-1 * var(--space-6) + 2px);
+  top: 22px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--color-surface);
+  border: 2.5px solid var(--color-primary);
+}
+
 .tech-list {
   display: grid;
   grid-template-columns: 1fr;
@@ -2631,7 +2696,7 @@ legend {
 }
 
 @media (min-width: 720px) {
-  .tech-list {
+  .tech-list:not(.architecture-timeline) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

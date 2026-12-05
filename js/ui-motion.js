@@ -142,6 +142,23 @@
   }
 
   /**
+   * Animates a newly shown inline panel/form without moving Turnstile or breaking [hidden].
+   */
+  function animateReveal(element) {
+    if (!element || element.hidden || prefersReducedMotion() || typeof window.gsap === 'undefined') {
+      return;
+    }
+    window.gsap.killTweensOf(element);
+    window.gsap.from(element, {
+      y: 8,
+      opacity: 0,
+      duration: 0.24,
+      ease: 'power2.out',
+      clearProps: 'transform,opacity'
+    });
+  }
+
+  /**
    * Animates a numeric statistic from its current displayed value to targetValue.
    */
   function countUp(el, targetValue) {
@@ -289,6 +306,22 @@
         }
       }
 
+      // 1b. Inner Public Page Header Entrance
+      const pageHeader = document.querySelector('.page-header-band');
+      if (pageHeader) {
+        const headerChildren = pageHeader.querySelectorAll('.page-header-shell > *');
+        if (headerChildren.length) {
+          gsap.from(headerChildren, {
+            y: 10,
+            opacity: 0,
+            duration: 0.36,
+            stagger: 0.055,
+            ease: 'power2.out',
+            clearProps: 'transform,opacity'
+          });
+        }
+      }
+
       // 2. Storytelling & Section Reveals via ScrollTrigger
       const revealSections = gsap.utils.toArray('[data-reveal]');
       revealSections.forEach((section) => {
@@ -297,6 +330,12 @@
         );
         const cardEls = section.querySelectorAll(
           '.feature-card, .process-card, .about-card, .team-member, .registration-benefit'
+        );
+        const timeline = section.querySelector('.architecture-timeline');
+        const timelineRail = section.querySelector('[data-timeline-rail]');
+        const timelineItems = timeline ? timeline.querySelectorAll('li') : [];
+        const formSectionTitles = section.querySelectorAll(
+          '.registration-section-title, .emergency-section-title'
         );
 
         const tl = gsap.timeline({
@@ -315,7 +354,7 @@
           clearProps: 'transform,opacity'
         });
 
-        if (headerEls.length && !cardEls.length) {
+        if (headerEls.length && !cardEls.length && !timelineItems.length) {
           tl.from(
             headerEls,
             {
@@ -338,6 +377,50 @@
               opacity: 0,
               duration: 0.36,
               stagger: 0.07,
+              ease: 'power2.out',
+              clearProps: 'transform,opacity'
+            },
+            '<0.1'
+          );
+        }
+
+        if (timelineRail) {
+          tl.from(
+            timelineRail,
+            {
+              scaleY: 0,
+              transformOrigin: 'top center',
+              duration: 0.48,
+              ease: 'power2.out',
+              clearProps: 'transform'
+            },
+            '<0.08'
+          );
+        }
+
+        if (timelineItems.length) {
+          tl.from(
+            timelineItems,
+            {
+              x: -8,
+              opacity: 0,
+              duration: 0.32,
+              stagger: 0.065,
+              ease: 'power2.out',
+              clearProps: 'transform,opacity'
+            },
+            '<0.08'
+          );
+        }
+
+        if (formSectionTitles.length) {
+          tl.from(
+            formSectionTitles,
+            {
+              y: 6,
+              opacity: 0,
+              duration: 0.28,
+              stagger: 0.06,
               ease: 'power2.out',
               clearProps: 'transform,opacity'
             },
@@ -370,6 +453,7 @@
     refreshLucideIcons,
     createEmptyStateGraphic,
     animateCards,
+    animateReveal,
     countUp,
     initMotion
   };

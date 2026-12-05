@@ -15,6 +15,10 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="css/style.css">
     <script src="js/config.js"></script>
+    <script src="js/vendor/lucide.min.js" defer></script>
+    <script src="js/vendor/gsap.min.js" defer></script>
+    <script src="js/vendor/ScrollTrigger.min.js" defer></script>
+    <script src="js/ui-motion.js" defer></script>
     <script src="js/script.js" defer></script>
     <script src="js/auth.js" defer></script>
     <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
@@ -42,17 +46,8 @@
 
             <button type="button" class="nav-toggle" id="nav-toggle" aria-label="Toggle navigation menu"
                 aria-expanded="false" aria-controls="primary-nav-menu">
-                <svg class="icon icon-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <line x1="4" y1="7" x2="20" y2="7" />
-                    <line x1="4" y1="12" x2="20" y2="12" />
-                    <line x1="4" y1="17" x2="20" y2="17" />
-                </svg>
-                <svg class="icon icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <line x1="18" y1="6" x2="6" y2="18" />
-                    <line x1="6" y1="6" x2="18" y2="18" />
-                </svg>
+                <i data-lucide="menu" class="icon icon-menu" aria-hidden="true"></i>
+                <i data-lucide="x" class="icon icon-close" aria-hidden="true"></i>
             </button>
 
             <ul id="primary-nav-menu" class="nav-links">
@@ -97,7 +92,10 @@
                 <form id="register-form" class="donor-form" autocomplete="on">
 
                     <!-- Personal information -->
-                    <h3 class="registration-section-title">1. Personal information</h3>
+                    <h3 class="registration-section-title">
+                        <i data-lucide="user" class="icon icon-sm" aria-hidden="true"></i>
+                        1. Personal information
+                    </h3>
 
                     <div class="form-row">
                         <div class="form-group">
@@ -117,7 +115,10 @@
                     </div>
 
                     <!-- Blood group -->
-                    <h3 class="registration-section-title">2. Blood group</h3>
+                    <h3 class="registration-section-title">
+                        <i data-lucide="droplet" class="icon icon-sm" aria-hidden="true"></i>
+                        2. Blood group
+                    </h3>
 
                     <div class="form-group">
                         <fieldset class="fieldset-bare">
@@ -170,7 +171,10 @@
                     </div>
 
                     <!-- Location -->
-                    <h3 class="registration-section-title">3. Location</h3>
+                    <h3 class="registration-section-title">
+                        <i data-lucide="map-pin" class="icon icon-sm" aria-hidden="true"></i>
+                        3. Location
+                    </h3>
 
                     <div class="form-row">
                         <div class="form-group">
@@ -192,7 +196,10 @@
                     </div>
 
                     <!-- Contact information -->
-                    <h3 class="registration-section-title">4. Contact information</h3>
+                    <h3 class="registration-section-title">
+                        <i data-lucide="phone" class="icon icon-sm" aria-hidden="true"></i>
+                        4. Contact information
+                    </h3>
 
                     <div class="form-group">
                         <label for="donor-phone">Mobile number *</label>
@@ -250,12 +257,7 @@
                     <!-- Privacy and eligibility note -->
                     <aside class="callout-banner callout-banner--warning" aria-labelledby="registration-note-title">
                         <div class="callout-icon" aria-hidden="true">
-                            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M12 3l7 3v5c0 4.5-3 8.2-7 9.8C8 19.2 5 15.5 5 11V6l7-3Z" />
-                                <line x1="12" y1="8.5" x2="12" y2="12.5" />
-                                <line x1="12" y1="15.5" x2="12.01" y2="15.5" />
-                            </svg>
+                            <i data-lucide="shield-alert" class="icon"></i>
                         </div>
 
                         <div>
@@ -280,11 +282,7 @@
 
                     <button type="submit" class="btn btn-primary registration-submit">
                         Register as a Donor
-                        <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <line x1="5" y1="12" x2="19" y2="12" />
-                            <polyline points="12 5 19 12 12 19" />
-                        </svg>
+                        <i data-lucide="arrow-right" class="icon icon-sm" aria-hidden="true"></i>
                     </button>
 
                     <p id="register-message" class="form-message" role="status" aria-live="polite" aria-atomic="true">
@@ -327,11 +325,7 @@
             <div class="registration-benefits" data-reveal>
                 <article class="registration-benefit">
                     <h3>
-                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
-                            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="M12 21s-6-5.7-6-10.5a6 6 0 1 1 12 0C18 15.3 12 21 12 21Z" />
-                            <circle cx="12" cy="10.5" r="2" />
-                        </svg>
+                        <i data-lucide="map-pin" class="icon" aria-hidden="true"></i>
                         Local discovery
                     </h3>
                     <p>
@@ -342,10 +336,7 @@
 
                 <article class="registration-benefit">
                     <h3>
-                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
-                            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="M12 2.5C12 2.5 5 10.2 5 14.8a7 7 0 0 0 14 0C19 10.2 12 2.5 12 2.5Z" />
-                        </svg>
+                        <i data-lucide="droplet" class="icon" aria-hidden="true"></i>
                         Blood group matching
                     </h3>
                     <p>
@@ -356,11 +347,7 @@
 
                 <article class="registration-benefit">
                     <h3>
-                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
-                            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="M12 3l7 3v5c0 4.5-3 8.2-7 9.8C8 19.2 5 15.5 5 11V6l7-3Z" />
-                            <polyline points="9.5 12 11.2 13.8 14.8 10.2" />
-                        </svg>
+                        <i data-lucide="shield-check" class="icon" aria-hidden="true"></i>
                         Responsible giving
                     </h3>
                     <p>
