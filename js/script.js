@@ -1299,22 +1299,30 @@ function displayNotifications(list, animate = false) {
   container.replaceChildren();
 
   if (!Array.isArray(list) || list.length === 0) {
-    const empty = document.createElement("p");
-    empty.className = "notification-empty";
-    empty.textContent =
-      "No active blood requests right now.";
-
-    container.appendChild(empty);
+    if (window.BDFMotion?.createEmptyStateGraphic) {
+      container.appendChild(
+        window.BDFMotion.createEmptyStateGraphic(
+          "requests",
+          "No active blood requests right now."
+        )
+      );
+    } else {
+      const empty = document.createElement("p");
+      empty.className = "notification-empty";
+      empty.textContent = "No active blood requests right now.";
+      container.appendChild(empty);
+    }
 
     return;
   }
 
-  const shouldAnimate = animate && !prefersReducedMotion();
+  const useGsap = Boolean(window.BDFMotion && typeof window.gsap !== "undefined");
+  const shouldCssAnimate = animate && !useGsap && !prefersReducedMotion();
 
   list.forEach((item, index) => {
     const article = document.createElement("article");
-    article.className = shouldAnimate ? "notification-item is-entering" : "notification-item";
-    if (shouldAnimate) {
+    article.className = shouldCssAnimate ? "notification-item is-entering" : "notification-item";
+    if (shouldCssAnimate) {
       article.style.setProperty("--card-index", String(Math.min(index, 6)));
     }
 
@@ -1372,6 +1380,11 @@ function displayNotifications(list, animate = false) {
 
     container.appendChild(article);
   });
+
+  window.BDFMotion?.refreshLucideIcons(container);
+  if (animate && useGsap) {
+    window.BDFMotion.animateCards(container.querySelectorAll(".notification-item"));
+  }
 }
 
 function initNotifications() {
@@ -2472,6 +2485,7 @@ function prefersReducedMotion() {
  */
 function initBlurText() {
   if (prefersReducedMotion()) return;
+  if (window.BDFMotion && typeof window.gsap !== "undefined") return;
 
   document.querySelectorAll("[data-blur-text]").forEach((heading) => {
     if (heading.dataset.blurInitialized === "true") return;
@@ -2517,6 +2531,9 @@ function initBlurText() {
  * Content remains visible when JavaScript fails or reduced motion is enabled.
  */
 function initScrollReveal() {
+  if (window.BDFMotion && typeof window.gsap !== "undefined" && typeof window.ScrollTrigger !== "undefined") {
+    return;
+  }
   const targets = Array.from(document.querySelectorAll("[data-reveal]"));
   if (!targets.length || prefersReducedMotion() || !("IntersectionObserver" in window)) {
     return;

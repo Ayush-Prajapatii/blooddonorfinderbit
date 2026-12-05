@@ -274,18 +274,21 @@ p {
   margin-inline: auto;
 }
 
-.icon {
+.icon,
+.lucide {
   width: 20px;
   height: 20px;
   flex-shrink: 0;
 }
 
-.icon-sm {
+.icon-sm,
+.lucide.icon-sm {
   width: 16px;
   height: 16px;
 }
 
-.icon-lg {
+.icon-lg,
+.lucide.icon-lg {
   width: 24px;
   height: 24px;
 }
@@ -721,11 +724,15 @@ body > header:not(.topbar):not(.dashboard-topbar),
   align-items: center;
 }
 
-/* BlurText & FadeContent Subtle Entrances */
+/* GSAP Word Span & Progressive Reveal Styles */
 
+.gsap-word,
 .blur-word {
   display: inline-block;
   will-change: transform, opacity, filter;
+}
+
+.blur-word {
   animation: blur-text-in 420ms var(--ease-out) both;
   animation-delay: calc(var(--word-index, 0) * 42ms);
 }
@@ -741,34 +748,6 @@ body > header:not(.topbar):not(.dashboard-topbar),
     transform: translateY(0);
     filter: blur(0);
   }
-}
-
-.hero-copy .eyebrow-badge,
-.hero-lead,
-.hero-actions,
-.hero-trust-row,
-.hero-panel {
-  animation: fade-content-in 380ms var(--ease-out) both;
-}
-
-.hero-copy .eyebrow-badge {
-  animation-delay: 20ms;
-}
-
-.hero-lead {
-  animation-delay: 110ms;
-}
-
-.hero-actions {
-  animation-delay: 160ms;
-}
-
-.hero-trust-row {
-  animation-delay: 200ms;
-}
-
-.hero-panel {
-  animation-delay: 130ms;
 }
 
 @keyframes fade-content-in {
@@ -793,6 +772,51 @@ html.has-scroll-reveal [data-reveal] {
 html.has-scroll-reveal [data-reveal].is-revealed {
   opacity: 1;
   transform: translateY(0);
+}
+
+/* Custom Workflow & Empty-State Vector Graphics */
+
+.process-flow-graphic {
+  display: none;
+  margin-bottom: var(--space-5);
+}
+
+@media (min-width: 768px) {
+  .process-flow-graphic {
+    display: block;
+  }
+}
+
+.process-flow-svg {
+  width: 100%;
+  height: 44px;
+  display: block;
+}
+
+.empty-state-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-6) var(--space-4);
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+  text-align: center;
+}
+
+.empty-state-svg {
+  width: 112px;
+  height: 68px;
+  display: block;
+}
+
+.empty-state-text {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.94rem;
+  font-weight: 500;
 }
 
 .hero-copy {
