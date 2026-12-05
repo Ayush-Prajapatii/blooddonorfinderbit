@@ -6,7 +6,7 @@ const jwt = require('jsonwebtoken');
 const { OAuth2Client } = require('google-auth-library');
 const { Pool } = require('pg');
 const crypto = require('crypto');
-const nodemailer = require('nodemailer');
+const { isEmailConfigured, sendEmail } = require('./mailer');
 
 const router = express.Router();
 
@@ -53,23 +53,6 @@ const production = process.env.NODE_ENV === 'production';
 const jwtSecret = process.env.JWT_SECRET;
 
 const loginBuckets = new Map();
-let resetMailer;
-
-function getResetMailer() {
-  const user = process.env.GMAIL_USER;
-  const pass = String(process.env.GMAIL_APP_PASSWORD || '').replace(/\s/g, '');
-
-  if (!user || !pass) return null;
-
-  if (!resetMailer) {
-    resetMailer = nodemailer.createTransport({
-      service: 'gmail',
-      auth: { user, pass }
-    });
-  }
-
-  return resetMailer;
-}
 
 
 // =========================================
@@ -84,10 +67,8 @@ function hashEmailOtp(otp) {
 }
 
 async function sendEmailVerificationOtp(user) {
-  const mailer = getResetMailer();
-
-  if (!mailer) {
-    throw new Error('Gmail email service is not configured.');
+  if (!isEmailConfigured()) {
+    throw new Error('Email service is not configured.');
   }
 
   const otp = crypto.randomInt(100000, 1000000).toString();
@@ -108,8 +89,7 @@ async function sendEmailVerificationOtp(user) {
     [user.id, otpHash]
   );
 
-  await mailer.sendMail({
-    from: process.env.GMAIL_USER,
+  await sendEmail({
     to: user.email,
     subject: 'Verify your Blood Donor Finder account',
     text:
@@ -826,9 +806,7 @@ router.post('/forgot-password', loginLimit, async (req, res) => {
       });
     }
 
-    const mailer = getResetMailer();
-
-    if (!mailer) {
+    if (!isEmailConfigured()) {
       return res.status(503).json({
         success: false,
         error: 'Password reset email is not configured.'
@@ -864,8 +842,8 @@ router.post('/forgot-password', loginLimit, async (req, res) => {
     const resetUrl =
       `${base}/reset-password.html?token=${encodeURIComponent(rawToken)}`;
 
-    await mailer.sendMail({
-      from: `"Blood Donor Finder" <${process.env.GMAIL_USER}>`,
+    await sendEmail({
+      fromName: 'Blood Donor Finder',
       to: email,
       subject: 'Reset your Blood Donor Finder password',
 
@@ -1709,30 +1687,6 @@ router.patch('/admin/users/:id', requireUser, requireAdmin, async (req, res) => 
 
 
 // ==========================================
-// PASSWORD RESET EMAIL TRANSPORTER
-// ==========================================
-
-let resetTransporter;
-
-function getResetTransporter() {
-  if (!process.env.GMAIL_USER || !process.env.GMAIL_APP_PASSWORD) {
-    return null;
-  }
-
-  if (!resetTransporter) {
-    resetTransporter = nodemailer.createTransport({
-      service: 'gmail',
-      auth: {
-        user: process.env.GMAIL_USER,
-        pass: process.env.GMAIL_APP_PASSWORD.replace(/\s/g, '')
-      }
-    });
-  }
-
-  return resetTransporter;
-}
-
-// ==========================================
 // FORGOT PASSWORD API
 // ==========================================
 
@@ -1766,9 +1720,7 @@ router.post('/forgot-password', loginLimit, async (req, res) => {
       });
     }
 
-    const transporter = getResetTransporter();
-
-    if (!transporter) {
+    if (!isEmailConfigured()) {
       return res.status(503).json({
         success: false,
         error: 'Email service is not configured.'
@@ -1810,8 +1762,7 @@ router.post('/forgot-password', loginLimit, async (req, res) => {
       `${frontend}/reset-password.html?token=${encodeURIComponent(token)}`;
 
     // Send reset email
-    await transporter.sendMail({
-      from: process.env.GMAIL_USER,
+    await sendEmail({
       to: email,
       subject: 'Blood Donor Finder - Password Reset',
 

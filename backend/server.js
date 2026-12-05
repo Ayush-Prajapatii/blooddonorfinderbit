@@ -1,11 +1,17 @@
 const cors = require("cors");
 const express = require("express");
-const nodemailer = require("nodemailer");
 const { google } = require("googleapis");
 const path = require("path");
 const crypto = require("crypto");
 require("dotenv").config({ path: path.join(__dirname, ".env") });
 const authModule = require("./auth");
+const {
+  getSenderEmail,
+  hasBrevoConfig,
+  hasGmailSmtpConfig,
+  isEmailConfigured,
+  sendEmail
+} = require("./mailer");
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
@@ -271,48 +277,28 @@ async function ensureNotificationsSheet(sheets) {
   }
 }
 
-let mailTransporter;
-function getMailTransporter() {
-  const user = process.env.GMAIL_USER;
-  const password = String(process.env.GMAIL_APP_PASSWORD || "").replace(/\s/g, "");
-  if (!user || !password) return null;
-
-  if (!mailTransporter) {
-    mailTransporter = nodemailer.createTransport({
-      service: "gmail",
-      auth: { user, pass: password },
-      connectionTimeout: 15000,
-      greetingTimeout: 10000,
-      socketTimeout: 20000
-    });
-  }
-  return mailTransporter;
-}
-
-async function sendEmailSafely({ to, subject, text }) {
+async function sendEmailSafely({ to, subject, text, html }) {
   if (!to) return { sent: false, reason: "missing_recipient" };
-  const transporter = getMailTransporter();
-  if (!transporter) {
-    console.error("[EMAIL NOT SENT] Configure GMAIL_USER and GMAIL_APP_PASSWORD.");
+  if (!isEmailConfigured()) {
+    console.error("[EMAIL NOT SENT] Configure BREVO_API_KEY (with sender email) or GMAIL_USER and GMAIL_APP_PASSWORD.");
     return { sent: false, reason: "email_not_configured" };
   }
 
   try {
-    const info = await transporter.sendMail({
-      from: `"${cleanText(process.env.GMAIL_FROM_NAME || "Blood Donor Finder", 80)}" <${process.env.GMAIL_USER}>`,
-      to,
-      subject,
-      text
+    const info = await sendEmail({ to, subject, text, html });
+    console.log("[EMAIL SENT]", {
+      provider: info.provider,
+      messageId: info.messageId,
+      recipient: maskEmail(to)
     });
-    console.log("[EMAIL SENT]", { messageId: info.messageId, recipient: maskEmail(to) });
     return { sent: true };
   } catch (error) {
-    // Avoid logging SMTP response text, which can contain account details.
+    // Avoid logging provider/SMTP response bodies, which can contain account details.
     console.error("[EMAIL FAILED]", {
-      code: error.code || "SMTP_ERROR",
+      code: error.code || "EMAIL_ERROR",
       responseCode: error.responseCode || null
     });
-    return { sent: false, reason: error.code || "smtp_error" };
+    return { sent: false, reason: error.code || "email_error" };
   }
 }
 function maskEmail(value) {
@@ -376,7 +362,9 @@ app.get("/api/health", (req, res) => {
     status: ready ? "configured" : "configuration_required",
     services: {
       googleSheets: ready,
-      gmail: Boolean(process.env.GMAIL_USER && process.env.GMAIL_APP_PASSWORD)
+      gmail: hasGmailSmtpConfig(),
+      brevo: hasBrevoConfig(),
+      email: isEmailConfigured()
     }
   });
 });
@@ -776,28 +764,28 @@ app.get("/api/notifications", async (req, res) => {
 });
 
 app.post("/api/test-email", rateLimit({ windowMs: 15 * 60 * 1000, max: 3, keyPrefix: "email-test" }), async (req, res) => {
-  const recipient = process.env.GMAIL_USER;
-  if (!recipient || !process.env.GMAIL_APP_PASSWORD) {
+  const recipient = getSenderEmail();
+  if (!isEmailConfigured() || !recipient) {
     return res.status(503).json({
       success: false,
-      error: "Gmail is not configured. Add GMAIL_USER and GMAIL_APP_PASSWORD to the backend environment."
+      error: "Email is not configured. Add BREVO_API_KEY (with sender email) or GMAIL_USER and GMAIL_APP_PASSWORD to the backend environment."
     });
   }
 
   const result = await sendEmailSafely({
     to: recipient,
-    subject: "Blood Donor Finder — Gmail SMTP test",
-    text: "Success! Your Blood Donor Finder backend sent this test email using Gmail SMTP and Nodemailer."
+    subject: "Blood Donor Finder — Email delivery test",
+    text: "Success! Your Blood Donor Finder backend sent this test email."
   });
 
   if (!result.sent) {
     return res.status(502).json({
       success: false,
-      error: "Gmail could not send the test email. Check the backend logs and verify your Gmail App Password."
+      error: "Could not send the test email. Check the backend logs and verify your email credentials."
     });
   }
 
-  return res.json({ success: true, message: "Gmail SMTP accepted the test email." });
+  return res.json({ success: true, message: "Test email accepted for delivery." });
 });
 
 app.use((error, req, res, next) => {
@@ -814,5 +802,6 @@ app.use((error, req, res, next) => {
 app.listen(PORT, () => {
   console.log(`Blood Donor Finder API listening on port ${PORT}`);
   console.log("Google Sheets configured:", sheetsConfigured());
-  console.log("Gmail configured:", Boolean(process.env.GMAIL_USER && process.env.GMAIL_APP_PASSWORD));
+  console.log("Gmail configured:", hasGmailSmtpConfig());
+  console.log("Brevo configured:", hasBrevoConfig());
 });
