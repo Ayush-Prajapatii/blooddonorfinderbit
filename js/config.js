@@ -1,5 +1,11 @@
-// Local development default. Before deployment, replace this with your Render API URL.
-window.BDF_API_URL = 'http://localhost:3000';
+// Use local backend during local development and Render test API for deployed previews.
+(function () {
+  var host = typeof window !== 'undefined' && window.location ? window.location.hostname : '';
+  var isLocal = host === 'localhost' || host === '127.0.0.1';
+  window.BDF_API_URL = isLocal
+    ? 'http://localhost:3000'
+    : 'https://blooddonorfinderbit-v2-test.onrender.com';
+})();
 window.BDF_TURNSTILE_SITE_KEY = '0x4AAAAAAGMyomfRg2g18p6x';
 
 // Add the OAuth Web Client ID here after creating it in Google Cloud Console.

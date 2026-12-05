@@ -1,3 +1,6 @@
+# Netlify static build output
+dist/
+
 # Node / editor noise
 node_modules/
 npm-debug.log*

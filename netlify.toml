@@ -1,0 +1,3 @@
+[build]
+  command = "rm -rf dist && mkdir -p dist && cp *.html dist/ && cp -r css js dist/"
+  publish = "dist"
