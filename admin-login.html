@@ -14,6 +14,10 @@
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/panel.css">
     <script src="js/config.js"></script>
+    <script src="js/vendor/lucide.min.js" defer></script>
+    <script src="js/vendor/gsap.min.js" defer></script>
+    <script src="js/vendor/ScrollTrigger.min.js" defer></script>
+    <script src="js/ui-motion.js" defer></script>
     <script src="js/auth.js" defer></script>
 </head>
 
@@ -34,13 +38,19 @@
             <span class="logo-text">Blood Donor <strong>Finder</strong></span>
         </a>
 
-        <a href="login.html" class="topbar-nav-link">User sign in</a>
+        <a href="login.html" class="topbar-nav-link">
+            <i data-lucide="arrow-left" class="icon icon-sm" aria-hidden="true"></i>
+            User sign in
+        </a>
     </header>
 
     <main id="main-content" class="auth-wrap" tabindex="-1">
         <section class="auth-card" aria-labelledby="admin-login-heading">
             <div class="auth-card-header">
-                <span class="eyebrow-badge">Restricted Access</span>
+                <span class="eyebrow-badge eyebrow-badge--admin">
+                    <i data-lucide="shield" class="icon icon-sm" aria-hidden="true"></i>
+                    Restricted Access
+                </span>
                 <h1 id="admin-login-heading">Administrator sign in</h1>
                 <p class="auth-card-subtitle">Restricted access for authorised administrators.</p>
             </div>
@@ -58,13 +68,19 @@
                         <input id="password" name="password" type="password" autocomplete="current-password"
                             placeholder="Enter password" required>
                         <button class="password-toggle" type="button" data-password-toggle="password"
-                            aria-pressed="false">Show</button>
+                            aria-label="Show password" aria-pressed="false">
+                            <i data-lucide="eye" class="icon icon-sm" aria-hidden="true"></i>
+                            <span class="password-toggle-label">Show</span>
+                        </button>
                     </div>
                 </div>
 
                 <p id="form-message" class="form-message" role="status" aria-live="polite"></p>
 
-                <button class="btn btn-primary auth-submit" type="submit">Sign in to admin panel</button>
+                <button class="btn btn-primary auth-submit" type="submit">
+                    <i data-lucide="lock" class="icon icon-sm" aria-hidden="true"></i>
+                    Sign in to admin panel
+                </button>
             </form>
 
             <div class="auth-links">

@@ -322,6 +322,54 @@
         }
       }
 
+      // 1c. Authentication Page Card Entrance (preserving Turnstile & Google iframe stability)
+      const authCard = document.querySelector('body.auth-page .auth-card');
+      if (authCard) {
+        const headerEls = authCard.querySelectorAll('.auth-card-header > *');
+        const fieldEls = Array.from(
+          authCard.querySelectorAll('form:not([hidden]) > .field, form:not([hidden]) > .auth-submit')
+        );
+
+        const authTl = gsap.timeline({
+          defaults: { ease: 'power2.out' }
+        });
+
+        authTl.from(authCard, {
+          y: 10,
+          opacity: 0,
+          duration: 0.32,
+          clearProps: 'transform,opacity'
+        });
+
+        if (headerEls.length) {
+          authTl.from(
+            headerEls,
+            {
+              y: 6,
+              opacity: 0,
+              duration: 0.26,
+              stagger: 0.045,
+              clearProps: 'transform,opacity'
+            },
+            '<0.08'
+          );
+        }
+
+        if (fieldEls.length) {
+          authTl.from(
+            fieldEls,
+            {
+              y: 6,
+              opacity: 0,
+              duration: 0.22,
+              stagger: 0.03,
+              clearProps: 'transform,opacity'
+            },
+            '<0.06'
+          );
+        }
+      }
+
       // 2. Storytelling & Section Reveals via ScrollTrigger
       const revealSections = gsap.utils.toArray('[data-reveal]');
       revealSections.forEach((section) => {

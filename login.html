@@ -14,6 +14,10 @@
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/panel.css">
     <script src="js/config.js"></script>
+    <script src="js/vendor/lucide.min.js" defer></script>
+    <script src="js/vendor/gsap.min.js" defer></script>
+    <script src="js/vendor/ScrollTrigger.min.js" defer></script>
+    <script src="js/ui-motion.js" defer></script>
     <script src="https://accounts.google.com/gsi/client" async defer onload="initGoogleSignIn()"></script>
     <script src="js/auth.js" defer></script>
 </head>
@@ -36,11 +40,7 @@
         </a>
 
         <a href="index.html" class="topbar-nav-link">
-            <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <line x1="19" y1="12" x2="5" y2="12" />
-                <polyline points="12 19 5 12 12 5" />
-            </svg>
+            <i data-lucide="arrow-left" class="icon icon-sm" aria-hidden="true"></i>
             Back to website
         </a>
     </header>
@@ -48,7 +48,10 @@
     <main id="main-content" class="auth-wrap" tabindex="-1">
         <section class="auth-card" aria-labelledby="login-heading">
             <div class="auth-card-header">
-                <span class="eyebrow-badge">Account Access</span>
+                <span class="eyebrow-badge">
+                    <i data-lucide="user-check" class="icon icon-sm" aria-hidden="true"></i>
+                    Account Access
+                </span>
                 <h1 id="login-heading">Sign in</h1>
                 <p class="auth-card-subtitle">Access your donor availability or blood request dashboard.</p>
             </div>
@@ -66,18 +69,27 @@
                         <input id="password" name="password" type="password" autocomplete="current-password"
                             placeholder="Enter your password" required>
                         <button class="password-toggle" type="button" data-password-toggle="password"
-                            aria-pressed="false">Show</button>
+                            aria-label="Show password" aria-pressed="false">
+                            <i data-lucide="eye" class="icon icon-sm" aria-hidden="true"></i>
+                            <span class="password-toggle-label">Show</span>
+                        </button>
                     </div>
                 </div>
 
                 <p id="form-message" class="form-message" role="status" aria-live="polite"></p>
 
-                <button class="btn btn-primary auth-submit" type="submit">Sign in</button>
+                <button class="btn btn-primary auth-submit" type="submit">
+                    <i data-lucide="log-in" class="icon icon-sm" aria-hidden="true"></i>
+                    Sign in
+                </button>
             </form>
 
             <!-- Reactivation panel (shown by js/auth.js when account is temporarily deactivated) -->
             <section id="reactivation-panel" class="reactivation-panel" hidden aria-labelledby="reactivation-title">
-                <h2 id="reactivation-title">Reactivate your account</h2>
+                <h2 id="reactivation-title">
+                    <i data-lucide="refresh-cw" class="icon icon-sm" aria-hidden="true"></i>
+                    Reactivate your account
+                </h2>
                 <p>Your account is temporarily deactivated. Enter your registered email and password to reactivate it
                     now.</p>
 
@@ -90,12 +102,21 @@
 
                     <div class="field">
                         <label for="reactivation-password">Password</label>
-                        <input id="reactivation-password" type="password" autocomplete="current-password" required>
+                        <div class="password-input-wrap">
+                            <input id="reactivation-password" type="password" autocomplete="current-password" required>
+                            <button class="password-toggle" type="button"
+                                data-password-toggle="reactivation-password" aria-label="Show password"
+                                aria-pressed="false">
+                                <i data-lucide="eye" class="icon icon-sm" aria-hidden="true"></i>
+                                <span class="password-toggle-label">Show</span>
+                            </button>
+                        </div>
                     </div>
 
                     <p id="reactivation-message" class="form-message" role="status" aria-live="polite"></p>
 
                     <button class="btn btn-primary auth-submit" type="submit">
+                        <i data-lucide="check-circle" class="icon icon-sm" aria-hidden="true"></i>
                         Reactivate account
                     </button>
                 </form>

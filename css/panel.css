@@ -121,6 +121,10 @@
 
 /* ---------- Auth Page Layout & Card ---------- */
 
+body.auth-page [hidden] {
+    display: none !important;
+}
+
 body.auth-page {
     background:
         radial-gradient(circle at 85% 10%, rgba(158, 25, 60, 0.06), transparent 38%),
@@ -150,6 +154,13 @@ body.auth-page {
 
 .auth-card-header .eyebrow-badge {
     margin-bottom: var(--space-3);
+    gap: 6px;
+}
+
+.eyebrow-badge--admin {
+    background: var(--color-surface-subtle);
+    border-color: var(--color-border-strong);
+    color: var(--color-text-secondary);
 }
 
 .auth-card h1 {
@@ -249,7 +260,7 @@ body.auth-page {
 }
 
 .password-input-wrap input {
-    padding-inline-end: 78px;
+    padding-inline-end: 98px;
 }
 
 .password-toggle {
@@ -257,14 +268,17 @@ body.auth-page {
     right: 6px;
     top: 50%;
     transform: translateY(-50%);
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
     min-height: 36px;
-    padding: 4px 12px;
+    padding: 4px 10px;
     border: 1px solid var(--color-border);
     border-radius: var(--radius-xs);
     background: var(--color-surface-subtle);
     color: var(--color-text-secondary);
     font: inherit;
-    font-size: 0.82rem;
+    font-size: 0.8rem;
     font-weight: 700;
     cursor: pointer;
     transition:
@@ -294,8 +308,11 @@ body.auth-page {
 }
 
 .donor-fields-panel-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
     margin-bottom: var(--space-3);
-    font-size: 0.88rem;
+    font-size: 0.86rem;
     font-weight: 700;
     letter-spacing: 0.04em;
     text-transform: uppercase;
@@ -304,22 +321,42 @@ body.auth-page {
 
 .auth-submit {
     width: 100%;
+    min-height: 48px;
     margin-top: var(--space-2);
 }
 
 .form-message {
     min-height: 0;
-    margin: var(--space-3) 0;
-    font-size: 0.92rem;
+    margin: 0;
+    font-size: 0.9rem;
     font-weight: 600;
+    line-height: 1.45;
+}
+
+.form-message:not(:empty) {
+    margin: var(--space-3) 0;
+    padding: 10px 12px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface-subtle);
 }
 
 .is-error {
     color: var(--color-danger);
 }
 
+.form-message.is-error:not(:empty) {
+    border-color: var(--color-danger-border);
+    background: var(--color-danger-soft);
+}
+
 .is-success {
     color: var(--color-success);
+}
+
+.form-message.is-success:not(:empty) {
+    border-color: var(--color-success-border);
+    background: var(--color-success-soft);
 }
 
 /* Google Sign-In section & divider */
@@ -344,6 +381,7 @@ body.auth-page {
 }
 
 .google-signin-section {
+    width: 100%;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -353,9 +391,16 @@ body.auth-page {
 .google-signin-slot {
     width: 100%;
     max-width: 100%;
+    min-height: 44px;
     display: flex;
     justify-content: center;
-    overflow-x: auto;
+    align-items: center;
+    overflow: visible;
+}
+
+.google-signin-slot > div,
+.google-signin-slot iframe {
+    max-width: 100%;
 }
 
 .auth-note {
@@ -377,6 +422,16 @@ body.auth-page {
     font-weight: 600;
 }
 
+.auth-links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.auth-links:not(:has(> a:not([hidden]))) {
+    display: none;
+}
+
 /* Reactivation & Email Verification Panels inside .auth-card */
 .reactivation-panel,
 .verification-panel {
@@ -395,7 +450,10 @@ body.auth-page {
 
 .reactivation-panel h2,
 .verification-panel h2 {
-    font-size: 1.2rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 1.18rem;
     margin-bottom: var(--space-2);
 }
 

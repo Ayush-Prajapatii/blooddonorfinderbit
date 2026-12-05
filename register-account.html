@@ -15,6 +15,10 @@
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/panel.css">
     <script src="js/config.js"></script>
+    <script src="js/vendor/lucide.min.js" defer></script>
+    <script src="js/vendor/gsap.min.js" defer></script>
+    <script src="js/vendor/ScrollTrigger.min.js" defer></script>
+    <script src="js/ui-motion.js" defer></script>
     <script src="js/auth.js" defer></script>
     <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 </head>
@@ -36,13 +40,19 @@
             <span class="logo-text">Blood Donor <strong>Finder</strong></span>
         </a>
 
-        <a href="login.html" class="topbar-nav-link">Sign in</a>
+        <a href="login.html" class="topbar-nav-link">
+            <i data-lucide="log-in" class="icon icon-sm" aria-hidden="true"></i>
+            Sign in
+        </a>
     </header>
 
     <main id="main-content" class="auth-wrap auth-wrap--wide" tabindex="-1">
         <section class="auth-card" aria-labelledby="register-account-heading">
             <div class="auth-card-header">
-                <span class="eyebrow-badge">New Account</span>
+                <span class="eyebrow-badge">
+                    <i data-lucide="user-plus" class="icon icon-sm" aria-hidden="true"></i>
+                    New Account
+                </span>
                 <h1 id="register-account-heading">Create your account</h1>
                 <p class="auth-card-subtitle">Join the community as a donor or blood seeker.</p>
             </div>
@@ -66,7 +76,10 @@
                         <input id="password" name="password" type="password" minlength="10" autocomplete="new-password"
                             placeholder="At least 10 characters" aria-describedby="register-password-hint" required>
                         <button class="password-toggle" type="button" data-password-toggle="password"
-                            aria-pressed="false">Show</button>
+                            aria-label="Show password" aria-pressed="false">
+                            <i data-lucide="eye" class="icon icon-sm" aria-hidden="true"></i>
+                            <span class="password-toggle-label">Show</span>
+                        </button>
                     </div>
                     <small id="register-password-hint">Use at least 10 characters.</small>
                 </div>
@@ -91,7 +104,10 @@
                 </div>
 
                 <div id="donor-fields" class="donor-fields-panel">
-                    <p class="donor-fields-panel-title">Donor profile details</p>
+                    <p class="donor-fields-panel-title">
+                        <i data-lucide="droplet" class="icon icon-sm" aria-hidden="true"></i>
+                        Donor profile details
+                    </p>
 
                     <div class="field">
                         <label for="bloodGroup">Blood group (for donor accounts)</label>
@@ -137,13 +153,19 @@
 
                 <p id="form-message" class="form-message" role="status" aria-live="polite"></p>
 
-                <button class="btn btn-primary auth-submit" type="submit">Create account</button>
+                <button class="btn btn-primary auth-submit" type="submit">
+                    <i data-lucide="user-plus" class="icon icon-sm" aria-hidden="true"></i>
+                    Create account
+                </button>
             </form>
 
             <!-- Email Verification Panel -->
             <section id="email-verification-panel" class="verification-panel" hidden
                 aria-labelledby="verification-title">
-                <h2 id="verification-title">Verify your email</h2>
+                <h2 id="verification-title">
+                    <i data-lucide="mail-check" class="icon icon-sm" aria-hidden="true"></i>
+                    Verify your email
+                </h2>
                 <p>
                     We've sent a 6-digit verification code to
                     <strong id="verification-email"></strong>.
@@ -161,10 +183,12 @@
 
                     <div class="verification-actions">
                         <button type="submit" class="btn btn-primary">
+                            <i data-lucide="check" class="icon icon-sm" aria-hidden="true"></i>
                             Verify email
                         </button>
 
                         <button type="button" id="resend-verification" class="btn btn-secondary">
+                            <i data-lucide="refresh-cw" class="icon icon-sm" aria-hidden="true"></i>
                             Resend code
                         </button>
                     </div>
@@ -180,11 +204,14 @@
     <script>
         const role = document.getElementById('role');
         const donor = document.getElementById('donor-fields');
-        function toggle() {
+        function toggle(animate = false) {
             donor.hidden = role.value !== 'donor';
+            if (animate && !donor.hidden) {
+                window.BDFMotion?.animateReveal?.(donor);
+            }
         }
-        role.addEventListener('change', toggle);
-        toggle();
+        role.addEventListener('change', () => toggle(true));
+        toggle(false);
     </script>
 </body>
 

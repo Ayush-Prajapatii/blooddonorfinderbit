@@ -37,8 +37,26 @@
       if (!input) return;
       const show = input.type === 'password';
       input.type = show ? 'text' : 'password';
-      button.textContent = show ? 'Hide' : 'Show';
+
+      const label = button.querySelector('.password-toggle-label');
+      if (label) {
+        label.textContent = show ? 'Hide' : 'Show';
+      } else {
+        button.textContent = show ? 'Hide' : 'Show';
+      }
+
+      const currentIcon = button.querySelector('.lucide, [data-lucide]');
+      if (currentIcon) {
+        const nextIcon = document.createElement('i');
+        nextIcon.setAttribute('data-lucide', show ? 'eye-off' : 'eye');
+        nextIcon.className = 'icon icon-sm';
+        nextIcon.setAttribute('aria-hidden', 'true');
+        currentIcon.replaceWith(nextIcon);
+        window.BDFMotion?.refreshLucideIcons?.(button);
+      }
+
       button.setAttribute('aria-pressed', String(show));
+      button.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
     });
   });
   const forgotForm = $('forgot-password-form');
@@ -64,7 +82,11 @@
       const data = await api('/reset-password', { method: 'POST', body: JSON.stringify({ token: fields.token, password: fields.password }) });
       message(data.message || 'Password updated. You can sign in now.');
       resetForm.reset();
-      const link = $('back-to-login'); if (link) link.hidden = false;
+      const link = $('back-to-login');
+      if (link) {
+        link.hidden = false;
+        window.BDFMotion?.animateReveal?.(link);
+      }
     } catch (error) { message(error.message, true); }
     finally { submit.disabled = false; }
   });
@@ -83,7 +105,11 @@
     }
 
     if (form) form.hidden = true;
-    if (verificationPanel) verificationPanel.hidden = false;
+    if (verificationPanel) {
+      verificationPanel.hidden = false;
+      window.BDFMotion?.animateReveal?.(verificationPanel);
+      window.BDFMotion?.refreshLucideIcons?.(verificationPanel);
+    }
 
     if (verificationMessage) {
       verificationMessage.textContent =
@@ -138,6 +164,8 @@
 
           if (panel) {
             panel.hidden = false;
+            window.BDFMotion?.animateReveal?.(panel);
+            window.BDFMotion?.refreshLucideIcons?.(panel);
           }
 
           if (reactivateMessage) {
@@ -270,14 +298,62 @@
     try { const data = await api('/google', { method: 'POST', body: JSON.stringify({ credential: response.credential }) }); goToDashboard(data.user); }
     catch (error) { message(error.message, true); }
   };
+  let googleInitialized = false;
+  let lastGoogleButtonWidth = 0;
+  let googleResizeObserverBound = false;
+
+  function renderResponsiveGoogleButton(target) {
+    if (!target || !window.google?.accounts?.id || !window.BDF_GOOGLE_CLIENT_ID) return;
+    const container = target.parentElement || target;
+    const measuredWidth =
+      typeof container.getBoundingClientRect === 'function'
+        ? container.getBoundingClientRect().width
+        : (container.clientWidth || 0);
+    const slotWidth = Math.floor(measuredWidth || 0);
+    const safeTarget = slotWidth > 0 ? slotWidth - 24 : 280;
+    const buttonWidth = Math.min(320, Math.max(200, safeTarget));
+
+    if (buttonWidth === lastGoogleButtonWidth && target.childElementCount > 0) {
+      return;
+    }
+
+    lastGoogleButtonWidth = buttonWidth;
+    target.replaceChildren();
+    window.google.accounts.id.renderButton(target, {
+      type: 'standard',
+      size: 'large',
+      theme: 'outline',
+      text: 'continue_with',
+      shape: 'rectangular',
+      width: buttonWidth
+    });
+  }
+
   window.initGoogleSignIn = () => {
     const target = $('google-signin');
     if (!target || !window.google?.accounts?.id || !window.BDF_GOOGLE_CLIENT_ID) return;
-    window.google.accounts.id.initialize({ client_id: window.BDF_GOOGLE_CLIENT_ID, callback: window.handleGoogleCredential });
-    const measuredWidth = typeof target.getBoundingClientRect === 'function' ? target.getBoundingClientRect().width : (target.clientWidth || 0);
-    const slotWidth = Math.floor(measuredWidth || 0);
-    const buttonWidth = slotWidth > 0 ? Math.min(320, Math.max(200, slotWidth)) : 280;
-    window.google.accounts.id.renderButton(target, { type: 'standard', size: 'large', theme: 'outline', text: 'continue_with', shape: 'rectangular', width: buttonWidth });
+
+    if (!googleInitialized) {
+      window.google.accounts.id.initialize({
+        client_id: window.BDF_GOOGLE_CLIENT_ID,
+        callback: window.handleGoogleCredential
+      });
+      googleInitialized = true;
+    }
+
+    renderResponsiveGoogleButton(target);
+
+    if (!googleResizeObserverBound) {
+      googleResizeObserverBound = true;
+      let resizeTimer = null;
+      window.addEventListener('resize', () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => {
+          const currentTarget = $('google-signin');
+          if (currentTarget) renderResponsiveGoogleButton(currentTarget);
+        }, 150);
+      });
+    }
   };
   if (window.__bdfGoogleLoaded || window.google?.accounts?.id) {
     window.initGoogleSignIn();
