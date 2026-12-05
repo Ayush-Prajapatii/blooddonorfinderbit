@@ -14,6 +14,10 @@
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/panel.css">
     <script src="js/config.js"></script>
+    <script src="js/vendor/lucide.min.js" defer></script>
+    <script src="js/vendor/gsap.min.js" defer></script>
+    <script src="js/vendor/ScrollTrigger.min.js" defer></script>
+    <script src="js/ui-motion.js" defer></script>
     <script src="js/auth.js" defer></script>
 </head>
 
@@ -35,9 +39,13 @@
         </a>
 
         <div class="topbar-right">
-            <a href="index.html" class="topbar-home">Website</a>
+            <a href="index.html" class="topbar-home">
+                <i data-lucide="globe" class="icon icon-sm" aria-hidden="true"></i>
+                <span>Website</span>
+            </a>
             <button id="logout" class="btn btn-secondary btn-small" type="button">
-                Sign out
+                <i data-lucide="log-out" class="icon icon-sm" aria-hidden="true"></i>
+                <span>Sign out</span>
             </button>
         </div>
     </header>
@@ -47,15 +55,14 @@
         aria-labelledby="admin-modal-title" hidden>
         <div class="admin-modal-content">
             <div class="admin-modal-header">
-                <h2 id="admin-modal-title">User Details</h2>
+                <h2 id="admin-modal-title">
+                    <i data-lucide="user-cog" class="icon icon-sm" aria-hidden="true"></i>
+                    <span>User Details</span>
+                </h2>
                 <button type="button" id="close-user-modal" class="btn btn-secondary btn-small"
                     aria-label="Close user details dialog">
-                    <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <line x1="18" y1="6" x2="6" y2="18" />
-                        <line x1="6" y1="6" x2="18" y2="18" />
-                    </svg>
-                    Close
+                    <i data-lucide="x" class="icon icon-sm" aria-hidden="true"></i>
+                    <span>Close</span>
                 </button>
             </div>
 
@@ -66,7 +73,10 @@
     <main id="admin-root" class="panel-wrap" tabindex="-1">
         <div class="panel-header">
             <div>
-                <span class="eyebrow-badge">Administration Console</span>
+                <span class="eyebrow-badge eyebrow-badge--admin">
+                    <i data-lucide="shield" class="icon icon-sm" aria-hidden="true"></i>
+                    Administration Console
+                </span>
                 <h1>Platform Administration</h1>
                 <p class="muted">Platform metrics and registered account management.</p>
             </div>
@@ -75,16 +85,22 @@
         <p id="form-message" class="form-message" role="status" aria-live="polite"></p>
 
         <section id="admin-stats" class="panel-grid" aria-label="Platform statistics">
-            <p class="muted">Loading platform data…</p>
+            <p class="dashboard-loading-state">Loading platform data...</p>
         </section>
 
         <section class="panel-card panel-section" aria-labelledby="admin-accounts-heading">
-            <h2 id="admin-accounts-heading">Registered accounts</h2>
+            <div class="panel-section-heading">
+                <h2 id="admin-accounts-heading">Registered accounts</h2>
+                <p id="admin-user-count" class="muted" role="status" aria-live="polite"></p>
+            </div>
 
             <!-- USER SEARCH AND FILTERS -->
             <div class="admin-user-filters" role="search" aria-label="Filter registered accounts">
                 <label for="admin-user-search" class="visually-hidden">Search by name or email</label>
-                <input type="search" id="admin-user-search" placeholder="Search by name or email...">
+                <div class="search-input-wrap">
+                    <i data-lucide="search" class="icon icon-sm" aria-hidden="true"></i>
+                    <input type="search" id="admin-user-search" placeholder="Search by name or email...">
+                </div>
 
                 <label for="admin-role-filter" class="visually-hidden">Filter by role</label>
                 <select id="admin-role-filter">
@@ -101,8 +117,6 @@
                     <option value="suspended">Suspended</option>
                 </select>
             </div>
-
-            <p id="admin-user-count" class="muted" role="status" aria-live="polite"></p>
 
             <div class="table-wrap" tabindex="0" role="region" aria-labelledby="admin-table-caption">
                 <table>

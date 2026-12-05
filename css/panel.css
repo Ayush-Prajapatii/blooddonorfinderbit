@@ -670,6 +670,10 @@ td .btn + .btn {
    STAGE 4 — DASHBOARD, ACCOUNT SETTINGS & ADMIN CONSOLE
    ========================================================================== */
 
+.dashboard-page [hidden] {
+    display: none !important;
+}
+
 .dashboard-page {
     background: var(--color-bg);
     color: var(--color-text);
@@ -725,6 +729,7 @@ td .btn + .btn {
 .topbar-home {
     display: inline-flex;
     align-items: center;
+    gap: 6px;
     min-height: 38px;
     padding: 6px 10px;
     border-radius: var(--radius-xs);
@@ -1117,7 +1122,36 @@ td .btn + .btn {
     margin-top: var(--space-2);
 }
 
-/* Request History List */
+/* Request History List & Loading Distinction */
+
+.dashboard-loading-state {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    border: 1px dashed var(--color-border-strong);
+    border-radius: var(--radius-md);
+    background: var(--color-bg);
+    color: var(--color-text-muted);
+    font-size: 0.92rem;
+    font-weight: 600;
+}
+
+.dashboard-loading-state::before {
+    content: "";
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 2px solid var(--color-border-strong);
+    border-top-color: var(--color-primary);
+    animation: spin-subtle 0.9s linear infinite;
+}
+
+@keyframes spin-subtle {
+    to {
+        transform: rotate(360deg);
+    }
+}
 
 .dashboard-request-list {
     width: 100%;
@@ -1137,9 +1171,30 @@ td .btn + .btn {
     color: var(--color-text);
 }
 
-.dashboard-request-list .request-row p {
+.dashboard-request-list .request-row p,
+.request-row-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     margin: 4px 0;
     font-size: 0.92rem;
+}
+
+.request-row-side {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+}
+
+.request-row-time {
+    display: block;
+}
+
+@media (max-width: 650px) {
+    .request-row-side {
+        align-items: flex-start;
+    }
 }
 
 /* Empty Donation History */
@@ -1434,7 +1489,61 @@ td .btn + .btn {
     border-radius: 50%;
 }
 
-/* Account Settings Notices */
+/* Account Settings Tabs & Notices */
+
+.settings-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0 0 var(--space-5);
+    padding: 6px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-xs);
+}
+
+.settings-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 40px;
+    padding: 8px 14px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-md);
+    background: transparent;
+    color: var(--color-text-secondary);
+    font: inherit;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+        background-color var(--duration-fast) ease,
+        color var(--duration-fast) ease,
+        border-color var(--duration-fast) ease;
+}
+
+.settings-tab:hover {
+    background: var(--color-surface-subtle);
+    color: var(--color-text);
+}
+
+.settings-tab.is-active {
+    background: var(--color-primary-soft);
+    border-color: var(--color-primary-border);
+    color: var(--color-primary);
+}
+
+.settings-tab--danger.is-active {
+    background: var(--color-danger-soft);
+    border-color: var(--color-danger-border);
+    color: var(--color-danger);
+}
+
+.settings-tab:focus-visible {
+    outline: 3px solid var(--color-primary);
+    outline-offset: 2px;
+}
 
 .reactivation-box {
     margin-top: var(--space-4);
@@ -1450,6 +1559,9 @@ td .btn + .btn {
 }
 
 .unavailable-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
     margin-bottom: var(--space-4);
     padding: var(--space-3) var(--space-4);
     border: 1px solid var(--color-border);
@@ -1458,6 +1570,11 @@ td .btn + .btn {
     background: var(--color-surface-subtle);
     font-size: 0.9rem;
     color: var(--color-text-secondary);
+}
+
+.unavailable-notice .lucide {
+    margin-top: 2px;
+    color: var(--color-text-muted);
 }
 
 /* ==========================================================================
@@ -1489,6 +1606,23 @@ td .btn + .btn {
     margin-bottom: 4px;
 }
 
+.panel-header .eyebrow-badge {
+    margin-bottom: var(--space-3);
+    gap: 6px;
+}
+
+.panel-section-heading {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px 16px;
+}
+
+.panel-section-heading h2 {
+    margin: 0;
+}
+
 .panel-card {
     background: var(--color-surface);
     border: 1px solid var(--color-border);
@@ -1503,6 +1637,24 @@ td .btn + .btn {
     border-radius: var(--radius-lg);
     padding: var(--space-5);
     box-shadow: var(--shadow-xs);
+    transition:
+        transform var(--duration-fast) var(--ease-out),
+        box-shadow var(--duration-fast) ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-sm);
+}
+
+.stat-card--admin {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.stat-card--admin .stat-card-body {
+    min-width: 0;
 }
 
 .stat-card span {
@@ -1530,9 +1682,24 @@ td .btn + .btn {
     margin: var(--space-4) 0 var(--space-3);
 }
 
-.admin-user-filters input {
+.search-input-wrap {
+    position: relative;
     flex: 1 1 240px;
     min-width: 0;
+}
+
+.search-input-wrap .lucide {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--color-text-muted);
+    pointer-events: none;
+}
+
+.search-input-wrap input {
+    width: 100%;
+    padding-inline-start: 40px;
 }
 
 .admin-user-filters select {
@@ -1562,6 +1729,10 @@ td .btn + .btn {
     box-shadow: 0 0 0 3px rgba(158, 25, 60, 0.14);
 }
 
+.admin-user-filters .search-input-wrap input {
+    padding-inline-start: 40px;
+}
+
 #admin-user-count {
     margin: 0 0 var(--space-3);
     font-size: 0.86rem;
@@ -1575,12 +1746,26 @@ td .btn + .btn {
         align-items: stretch;
     }
 
+    .search-input-wrap,
     .admin-user-filters input,
     .admin-user-filters select {
         width: 100%;
         flex: none;
         min-width: 0;
     }
+}
+
+.admin-empty-cell {
+    text-align: center;
+    padding: var(--space-8) var(--space-4);
+    color: var(--color-text-muted);
+}
+
+.admin-empty-cell-inner {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
 }
 
 /* Admin User Details Modal */
@@ -1629,6 +1814,9 @@ body.admin-modal-open {
 }
 
 .admin-modal-header h2 {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
     margin: 0;
     font-size: 1.25rem;
 }

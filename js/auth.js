@@ -416,6 +416,47 @@
       return;
     }
 
+    // Account Settings accessible section tabs
+    const tabButtons = Array.from(document.querySelectorAll('[data-settings-tab]'));
+    const panels = Array.from(document.querySelectorAll('[data-settings-panel]'));
+
+    function activateSettingsTab(activeButton) {
+      if (!activeButton) return;
+      const targetId = activeButton.dataset.settingsTab;
+
+      tabButtons.forEach((btn) => {
+        const selected = btn === activeButton;
+        btn.classList.toggle('is-active', selected);
+        btn.setAttribute('aria-selected', String(selected));
+      });
+
+      panels.forEach((panel) => {
+        const show = targetId === 'all' || panel.id === targetId;
+        panel.hidden = !show;
+        if (show && targetId !== 'all') {
+          window.BDFMotion?.animateReveal?.(panel);
+        }
+      });
+    }
+
+    if (tabButtons.length && panels.length) {
+      tabButtons.forEach((btn, idx) => {
+        btn.addEventListener('click', () => activateSettingsTab(btn));
+        btn.addEventListener('keydown', (event) => {
+          let nextIdx = -1;
+          if (event.key === 'ArrowRight') nextIdx = (idx + 1) % tabButtons.length;
+          else if (event.key === 'ArrowLeft') nextIdx = (idx - 1 + tabButtons.length) % tabButtons.length;
+          else if (event.key === 'Home') nextIdx = 0;
+          else if (event.key === 'End') nextIdx = tabButtons.length - 1;
+          if (nextIdx >= 0) {
+            event.preventDefault();
+            tabButtons[nextIdx].focus();
+            activateSettingsTab(tabButtons[nextIdx]);
+          }
+        });
+      });
+    }
+
     // Show or hide custom duration input
     durationSelect.addEventListener('change', () => {
       const isCustom = durationSelect.value === 'custom';
@@ -423,7 +464,11 @@
       customField.hidden = !isCustom;
       customDays.required = isCustom;
 
-      if (!isCustom) customDays.value = '';
+      if (!isCustom) {
+        customDays.value = '';
+      } else {
+        window.BDFMotion?.animateReveal?.(customField);
+      }
     });
 
     // Submit deactivation request
@@ -524,6 +569,12 @@
         showProfilePhoto(user.profilePhotoUrl);
       }
 
+      const showPhotoMessage = (text, state = '') => {
+        if (!photoMessage) return;
+        photoMessage.textContent = text;
+        photoMessage.className = state ? `form-message is-${state}` : 'form-message';
+      };
+
       // Preview selected image
       if (photoInput) {
         photoInput.addEventListener('change', () => {
@@ -532,18 +583,18 @@
           if (!file) return;
 
           if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
-            photoMessage.textContent = 'Only JPG, PNG and WEBP images are allowed.';
+            showPhotoMessage('Only JPG, PNG and WEBP images are allowed.', 'error');
             photoInput.value = '';
             return;
           }
 
           if (file.size > 3 * 1024 * 1024) {
-            photoMessage.textContent = 'Image size must be below 3 MB.';
+            showPhotoMessage('Image size must be below 3 MB.', 'error');
             photoInput.value = '';
             return;
           }
 
-          photoMessage.textContent = '';
+          showPhotoMessage('');
 
           const previewUrl = URL.createObjectURL(file);
           photoPreview.src = previewUrl;
@@ -561,7 +612,7 @@
           const file = photoInput.files[0];
 
           if (!file) {
-            photoMessage.textContent = 'Please select a photo first.';
+            showPhotoMessage('Please select a photo first.', 'error');
             return;
           }
 
@@ -569,7 +620,7 @@
           formData.append('profilePhoto', file);
 
           photoButton.disabled = true;
-          photoMessage.textContent = 'Uploading photo...';
+          showPhotoMessage('Uploading photo...');
 
           try {
             const data = await api('/profile/photo', {
@@ -580,11 +631,11 @@
             user.profilePhotoUrl = data.user.profilePhotoUrl;
             showProfilePhoto(user.profilePhotoUrl);
 
-            photoMessage.textContent = 'Profile photo updated successfully!';
+            showPhotoMessage('Profile photo updated successfully!', 'success');
             photoInput.value = '';
 
           } catch (error) {
-            photoMessage.textContent = error.message;
+            showPhotoMessage(error.message, 'error');
           } finally {
             photoButton.disabled = false;
           }
@@ -596,7 +647,7 @@
         removePhotoButton.addEventListener('click', async () => {
 
           if (!user.profilePhotoUrl) {
-            photoMessage.textContent = 'No profile photo to remove.';
+            showPhotoMessage('No profile photo to remove.', 'error');
             return;
           }
 
@@ -607,7 +658,7 @@
           if (!confirmed) return;
 
           removePhotoButton.disabled = true;
-          photoMessage.textContent = 'Removing photo...';
+          showPhotoMessage('Removing photo...');
 
           try {
             await api('/profile/photo', {
@@ -636,10 +687,10 @@
               photoInput.value = '';
             }
 
-            photoMessage.textContent = 'Profile photo removed successfully!';
+            showPhotoMessage('Profile photo removed successfully!', 'success');
 
           } catch (error) {
-            photoMessage.textContent = error.message;
+            showPhotoMessage(error.message, 'error');
 
           } finally {
             removePhotoButton.disabled = false;
@@ -717,13 +768,42 @@
       if ($('admin-root')) {
         if (user.role !== 'admin') throw new Error('This account does not have administrator access.');
         const [overview, users] = await Promise.all([api('/admin/overview'), api('/admin/users')]);
-        const s = overview.stats;
-        $('admin-stats').innerHTML = [['Registered users', s.users], ['Donors', s.donors], ['Available donors', s.availableDonors], ['Blood requests', s.requests], ['Pending requests', s.pendingRequests], ['Completed requests', s.completedDonations]].map(([label, value]) => `<article class="stat-card"><span>${label}</span><strong>${value}</strong></article>`).join('');
+        const s = overview.stats || {};
+        const adminStatsEl = $('admin-stats');
+        const adminStatItems = [
+          { label: 'Registered users', value: s.users, icon: 'users', tone: 'request-icon' },
+          { label: 'Donors', value: s.donors, icon: 'heart', tone: 'donation-icon' },
+          { label: 'Available donors', value: s.availableDonors, icon: 'user-check', tone: 'completed-icon' },
+          { label: 'Blood requests', value: s.requests, icon: 'clipboard-list', tone: 'request-icon' },
+          { label: 'Pending requests', value: s.pendingRequests, icon: 'clock', tone: 'pending-icon' },
+          { label: 'Completed requests', value: s.completedDonations, icon: 'check-circle-2', tone: 'completed-icon' }
+        ];
+        adminStatsEl.innerHTML = adminStatItems.map((item, idx) => `
+          <article class="stat-card stat-card--admin">
+            <div class="stat-icon ${item.tone}" aria-hidden="true">
+              <i data-lucide="${item.icon}" class="icon"></i>
+            </div>
+            <div class="stat-card-body">
+              <span>${item.label}</span>
+              <strong data-admin-stat="${idx}">0</strong>
+            </div>
+          </article>
+        `).join('');
+        window.BDFMotion?.refreshLucideIcons?.(adminStatsEl);
+        window.BDFMotion?.animateCards?.(adminStatsEl.querySelectorAll('.stat-card'), { y: 10, staggerAmount: 0.18 });
+        adminStatItems.forEach((item, idx) => {
+          const valEl = adminStatsEl.querySelector(`[data-admin-stat="${idx}"]`);
+          if (!valEl) return;
+          if (window.BDFMotion?.countUp) window.BDFMotion.countUp(valEl, item.value);
+          else valEl.textContent = String(item.value ?? 0);
+        });
+
         // RENDER ADMIN USERS WITH SEARCH AND FILTERS
         const adminSearch = $('admin-user-search');
         const roleFilter = $('admin-role-filter');
         const statusFilter = $('admin-status-filter');
         const userCount = $('admin-user-count');
+        let adminRowsAnimated = false;
 
         function renderAdminUsers() {
           const searchText = adminSearch.value.trim().toLowerCase();
@@ -746,7 +826,8 @@
             return matchesSearch && matchesRole && matchesStatus;
           });
 
-          $('admin-users').innerHTML = filteredUsers.map(u => `
+          const tbody = $('admin-users');
+          tbody.innerHTML = filteredUsers.map(u => `
             <tr>
               <td>${escapeHtml(u.name)}</td>
               <td>${escapeHtml(u.email)}</td>
@@ -755,13 +836,15 @@
               <td>
                 <button class="btn btn-small btn-secondary"
                   data-view-user-id="${u.id}">
-                  View Details
+                  <i data-lucide="eye" class="icon icon-sm" aria-hidden="true"></i>
+                  <span>View Details</span>
                 </button>
               
-                <button class="btn btn-small"
+                <button class="btn btn-small ${u.is_active ? 'btn-urgent-outline' : 'btn-primary'}"
                   data-user-id="${u.id}"
                   data-active="${!u.is_active}">
-                  ${u.is_active ? 'Suspend' : 'Restore'}
+                  <i data-lucide="${u.is_active ? 'user-x' : 'rotate-ccw'}" class="icon icon-sm" aria-hidden="true"></i>
+                  <span>${u.is_active ? 'Suspend' : 'Restore'}</span>
                 </button>
               </td>
             </tr>
@@ -771,8 +854,21 @@
             `Showing ${filteredUsers.length} of ${users.users.length} accounts`;
 
           if (!filteredUsers.length) {
-            $('admin-users').innerHTML =
-              '<tr><td colspan="5">No matching accounts found.</td></tr>';
+            tbody.innerHTML = `
+              <tr>
+                <td colspan="5" class="admin-empty-cell">
+                  <span class="admin-empty-cell-inner">
+                    <i data-lucide="search-x" class="icon icon-sm" aria-hidden="true"></i>
+                    <span>No matching accounts found.</span>
+                  </span>
+                </td>
+              </tr>`;
+          }
+
+          window.BDFMotion?.refreshLucideIcons?.(tbody);
+          if (!adminRowsAnimated && filteredUsers.length) {
+            adminRowsAnimated = true;
+            window.BDFMotion?.animateCards?.(tbody.querySelectorAll('tr'), { y: 6, duration: 0.24, staggerAmount: 0.16 });
           }
         }
 
@@ -807,6 +903,8 @@
           setModalBackgroundInert(true);
           document.body.classList.add('admin-modal-open');
           userModal.hidden = false;
+          window.BDFMotion?.refreshLucideIcons?.(userDetails);
+          window.BDFMotion?.animateReveal?.(userModal.querySelector('.admin-modal-content'));
           closeUserModal.focus();
         }
 
@@ -843,8 +941,8 @@
                   class="admin-user-photo"
                 >
               ` : `
-                <div class="admin-user-photo-placeholder">
-                  ♥
+                <div class="admin-user-photo-placeholder" aria-hidden="true">
+                  <i data-lucide="user" class="icon icon-lg"></i>
                 </div>
               `}
         
@@ -904,6 +1002,8 @@
       }
     } catch (error) { message(error.message, true); setTimeout(() => { location.href = $('admin-root') ? 'admin-login.html' : 'login.html'; }, 1200); }
   }
+  let lastRequestRenderSignature = '';
+
   async function renderRequests(user) {
     const { requests } = await api('/requests');
     // Update dashboard statistics using actual request records
@@ -915,30 +1015,53 @@
       r => r.status === 'pending'
     ).length;
 
-    if ($('stat-requests')) {
-      $('stat-requests').textContent = totalRequests;
-    }
+    const setStatCount = (el, val) => {
+      if (!el) return;
+      if (window.BDFMotion?.countUp) window.BDFMotion.countUp(el, val);
+      else el.textContent = String(val);
+    };
 
-    if ($('stat-completed')) {
-      $('stat-completed').textContent = completedRequests;
-    }
-
-    if ($('stat-pending')) {
-      $('stat-pending').textContent = pendingRequests;
-    }
+    setStatCount($('stat-requests'), totalRequests);
+    setStatCount($('stat-completed'), completedRequests);
+    setStatCount($('stat-pending'), pendingRequests);
 
     // Verified donations need a separate verified-donation record.
     if ($('stat-donations')) {
       $('stat-donations').textContent = '0';
     }
+
+    const requestList = $('request-list');
+    if (!requestList) return;
+
+    if (!requests.length) {
+      lastRequestRenderSignature = '';
+      if (window.BDFMotion?.createEmptyStateGraphic) {
+        requestList.replaceChildren(
+          window.BDFMotion.createEmptyStateGraphic('requests', 'No requests yet.')
+        );
+      } else {
+        requestList.innerHTML = '<p class="muted">No requests yet.</p>';
+      }
+      requestList.onclick = null;
+      return;
+    }
+
+    const signature = requests.map(r => `${r.id}:${r.status}`).join('|');
+    const shouldAnimate = signature !== lastRequestRenderSignature;
+    lastRequestRenderSignature = signature;
+
     const allowedRequestStatuses = new Set(['pending', 'accepted', 'in_progress', 'completed', 'rejected', 'cancelled']);
-    $('request-list').innerHTML = requests.length ? requests.map(r => {
+    requestList.innerHTML = requests.map(r => {
       const actions = user.role === 'donor' && r.status === 'pending' ? `<button class="btn btn-small" data-request-id="${r.id}" data-status="accepted">Accept</button> <button class="btn btn-small btn-secondary" data-request-id="${r.id}" data-status="rejected">Decline</button>` : user.role === 'donor' && r.status === 'accepted' ? `<button class="btn btn-small" data-request-id="${r.id}" data-status="in_progress">Mark in progress</button>` : user.role === 'donor' && r.status === 'in_progress' ? `<button class="btn btn-small" data-request-id="${r.id}" data-status="completed">Mark completed</button>` : user.role !== 'donor' && r.status === 'pending' ? `<button class="btn btn-small btn-secondary" data-request-id="${r.id}" data-status="cancelled">Cancel</button>` : '';
       const normalizedStatus = String(r.status || '').toLowerCase();
       const statusClass = allowedRequestStatuses.has(normalizedStatus) ? ` status-pill--${normalizedStatus}` : '';
-      return `<article class="request-row"><div><strong>Request #${r.id}</strong><p>${escapeHtml(r.blood_group)} · ${escapeHtml(r.district)}, ${escapeHtml(r.state)}</p><small class="muted">${new Date(r.created_at).toLocaleString()}</small></div><div><span class="status-pill${statusClass}">${escapeHtml(r.status.replace('_', ' '))}</span><div class="request-actions">${actions}</div></div></article>`;
-    }).join('') : '<p class="muted">No requests yet.</p>';
-    $('request-list').onclick = async e => { const b = e.target.closest('[data-request-id]'); if (!b) return; try { await api(`/requests/${b.dataset.requestId}/status`, { method: 'PATCH', body: JSON.stringify({ status: b.dataset.status }) }); await renderRequests(user); } catch (err) { message(err.message, true); } };
+      return `<article class="request-row"><div><strong>Request #${r.id}</strong><p class="request-row-meta"><i data-lucide="droplet" class="icon icon-sm" aria-hidden="true"></i><span>${escapeHtml(r.blood_group)} · ${escapeHtml(r.district)}, ${escapeHtml(r.state)}</span></p><small class="muted request-row-time">${new Date(r.created_at).toLocaleString()}</small></div><div class="request-row-side"><span class="status-pill${statusClass}">${escapeHtml(r.status.replace('_', ' '))}</span><div class="request-actions">${actions}</div></div></article>`;
+    }).join('');
+    window.BDFMotion?.refreshLucideIcons?.(requestList);
+    if (shouldAnimate) {
+      window.BDFMotion?.animateCards?.(requestList.querySelectorAll('.request-row'), { y: 8, duration: 0.28, staggerAmount: 0.16 });
+    }
+    requestList.onclick = async e => { const b = e.target.closest('[data-request-id]'); if (!b) return; try { await api(`/requests/${b.dataset.requestId}/status`, { method: 'PATCH', body: JSON.stringify({ status: b.dataset.status }) }); await renderRequests(user); } catch (err) { message(err.message, true); } };
   }
   function escapeHtml(value) { return String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 
@@ -971,7 +1094,7 @@
               aria-controls="account-sidebar">
               <span id="nav-avatar" class="nav-avatar">U</span>
               <span id="nav-user-name">Account</span>
-              <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+              <i data-lucide="chevron-down" class="icon icon-sm" aria-hidden="true"></i>
             </button>
           </li>
         `);
@@ -1002,7 +1125,7 @@
                       id="account-sidebar-close"
                       class="account-sidebar-close"
                       aria-label="Close account menu">
-                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                <i data-lucide="x" class="icon" aria-hidden="true"></i>
               </button>
             </div>
 
@@ -1010,27 +1133,27 @@
               <p class="sidebar-menu-label">Account Menu</p>
 
               <a href="dashboard.html" class="sidebar-menu-link">
-                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+                <i data-lucide="layout-dashboard" class="icon" aria-hidden="true"></i>
                 Dashboard
               </a>
 
               <a href="dashboard.html#profile-section" class="sidebar-menu-link">
-                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
+                <i data-lucide="user" class="icon" aria-hidden="true"></i>
                 My Profile
               </a>
 
               <a href="dashboard.html#request-list" class="sidebar-menu-link">
-                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6"/><path d="M9 16h4"/></svg>
+                <i data-lucide="clipboard-list" class="icon" aria-hidden="true"></i>
                 My Blood Requests
               </a>
 
               <a href="dashboard.html#donation-history" class="sidebar-menu-link">
-                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5s-7-4.5-7-10a4.2 4.2 0 0 1 7-3.1A4.2 4.2 0 0 1 19 10.5c0 5.5-7 10-7 10Z"/></svg>
+                <i data-lucide="heart" class="icon" aria-hidden="true"></i>
                 Donation History
               </a>
 
               <a href="account-settings.html" class="sidebar-menu-link">
-                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+                <i data-lucide="settings" class="icon" aria-hidden="true"></i>
                 Account Settings
               </a>
 
@@ -1039,12 +1162,13 @@
               <button type="button"
                       id="sidebar-logout"
                       class="sidebar-menu-link sidebar-logout">
-                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                <i data-lucide="log-out" class="icon" aria-hidden="true"></i>
                 Sign out
               </button>
             </nav>
           </aside>
         `);
+        window.BDFMotion?.refreshLucideIcons?.(document.body);
       }
     }
 

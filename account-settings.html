@@ -15,6 +15,10 @@
     <link rel="stylesheet" href="css/panel.css">
 
     <script src="js/config.js"></script>
+    <script src="js/vendor/lucide.min.js" defer></script>
+    <script src="js/vendor/gsap.min.js" defer></script>
+    <script src="js/vendor/ScrollTrigger.min.js" defer></script>
+    <script src="js/ui-motion.js" defer></script>
     <script src="js/auth.js" defer></script>
 </head>
 
@@ -36,9 +40,13 @@
         </a>
 
         <div class="topbar-right">
-            <a href="dashboard.html" class="topbar-home">Dashboard</a>
+            <a href="dashboard.html" class="topbar-home">
+                <i data-lucide="layout-dashboard" class="icon icon-sm" aria-hidden="true"></i>
+                <span>Dashboard</span>
+            </a>
             <button id="logout" class="btn btn-secondary btn-small" type="button">
-                Sign out
+                <i data-lucide="log-out" class="icon icon-sm" aria-hidden="true"></i>
+                <span>Sign out</span>
             </button>
         </div>
     </header>
@@ -53,19 +61,38 @@
             </div>
 
             <div class="welcome-decoration" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"
-                    stroke-linejoin="round">
-                    <circle cx="12" cy="12" r="3" />
-                    <path
-                        d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" />
-                </svg>
+                <i data-lucide="settings" class="icon"></i>
             </div>
         </section>
+
+        <nav class="settings-tabs" role="tablist" aria-label="Account settings sections">
+            <button type="button" class="settings-tab is-active" role="tab" id="tab-all"
+                aria-selected="true" data-settings-tab="all">
+                <i data-lucide="layers" class="icon icon-sm" aria-hidden="true"></i>
+                <span>All Settings</span>
+            </button>
+            <button type="button" class="settings-tab" role="tab" id="tab-status"
+                aria-selected="false" aria-controls="panel-status" data-settings-tab="panel-status">
+                <i data-lucide="shield-check" class="icon icon-sm" aria-hidden="true"></i>
+                <span>Account Status</span>
+            </button>
+            <button type="button" class="settings-tab" role="tab" id="tab-deactivate"
+                aria-selected="false" aria-controls="panel-deactivate" data-settings-tab="panel-deactivate">
+                <i data-lucide="clock" class="icon icon-sm" aria-hidden="true"></i>
+                <span>Deactivation</span>
+            </button>
+            <button type="button" class="settings-tab settings-tab--danger" role="tab" id="tab-delete"
+                aria-selected="false" aria-controls="panel-delete" data-settings-tab="panel-delete">
+                <i data-lucide="alert-triangle" class="icon icon-sm" aria-hidden="true"></i>
+                <span>Danger Zone</span>
+            </button>
+        </nav>
 
         <p id="settings-message" class="form-message" role="status" aria-live="polite"></p>
 
         <!-- ACCOUNT STATUS -->
-        <section class="dashboard-section dashboard-panel" aria-labelledby="account-status-title">
+        <section id="panel-status" class="dashboard-section dashboard-panel" data-settings-panel
+            aria-labelledby="account-status-title">
             <div class="section-heading">
                 <div>
                     <h2 id="account-status-title">Account status</h2>
@@ -73,11 +100,7 @@
                 </div>
 
                 <span class="section-icon" aria-hidden="true">
-                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
-                        stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M12 3l7 3v5c0 4.5-3 8.2-7 9.8C8 19.2 5 15.5 5 11V6l7-3Z" />
-                        <polyline points="9.5 12 11.2 13.8 14.8 10.2" />
-                    </svg>
+                    <i data-lucide="shield-check" class="icon"></i>
                 </span>
             </div>
 
@@ -105,13 +128,15 @@
                 </p>
 
                 <button type="button" id="reactivate-account" class="btn btn-primary">
-                    Reactivate account
+                    <i data-lucide="refresh-cw" class="icon icon-sm" aria-hidden="true"></i>
+                    <span>Reactivate account</span>
                 </button>
             </div>
         </section>
 
         <!-- TEMPORARY DEACTIVATION -->
-        <section class="dashboard-section dashboard-panel" aria-labelledby="deactivate-title">
+        <section id="panel-deactivate" class="dashboard-section dashboard-panel" data-settings-panel
+            aria-labelledby="deactivate-title">
             <div class="section-heading">
                 <div>
                     <h2 id="deactivate-title">Temporarily deactivate account</h2>
@@ -122,11 +147,7 @@
                 </div>
 
                 <span class="section-icon section-icon--warning" aria-hidden="true">
-                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
-                        stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="12" cy="12" r="9" />
-                        <polyline points="12 7 12 12 15.5 14" />
-                    </svg>
+                    <i data-lucide="clock" class="icon"></i>
                 </span>
             </div>
 
@@ -153,14 +174,15 @@
                 </p>
 
                 <button type="submit" id="deactivate-submit" class="btn btn-primary dashboard-submit">
-                    Deactivate my account
+                    <i data-lucide="pause-circle" class="icon icon-sm" aria-hidden="true"></i>
+                    <span>Deactivate my account</span>
                 </button>
             </form>
         </section>
 
         <!-- PERMANENT DELETION (Marked unavailable until backend endpoint exists) -->
-        <section class="dashboard-section dashboard-panel dashboard-panel--danger"
-            aria-labelledby="delete-account-title">
+        <section id="panel-delete" class="dashboard-section dashboard-panel dashboard-panel--danger"
+            data-settings-panel aria-labelledby="delete-account-title">
             <div class="section-heading">
                 <div>
                     <h2 id="delete-account-title">Delete account permanently</h2>
@@ -170,19 +192,17 @@
                 </div>
 
                 <span class="section-icon section-icon--danger" aria-hidden="true">
-                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
-                        stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" />
-                        <line x1="12" y1="9" x2="12" y2="13" />
-                        <line x1="12" y1="17" x2="12.01" y2="17" />
-                    </svg>
+                    <i data-lucide="alert-triangle" class="icon"></i>
                 </span>
             </div>
 
             <div class="unavailable-notice" role="note">
-                <strong>Currently unavailable:</strong> Self-service permanent account deletion is not
-                yet connected to a backend endpoint. Use temporary deactivation above to pause access
-                and hide your profile from donor searches.
+                <i data-lucide="info" class="icon icon-sm" aria-hidden="true"></i>
+                <div>
+                    <strong>Currently unavailable:</strong> Self-service permanent account deletion is not
+                    yet connected to a backend endpoint. Use temporary deactivation above to pause access
+                    and hide your profile from donor searches.
+                </div>
             </div>
 
             <form id="delete-account-form" class="dashboard-form" aria-describedby="delete-unavailable-note">
@@ -204,7 +224,8 @@
 
                 <button type="submit" id="delete-account-submit" class="btn btn-danger dashboard-submit" disabled
                     aria-disabled="true">
-                    Account deletion unavailable
+                    <i data-lucide="ban" class="icon icon-sm" aria-hidden="true"></i>
+                    <span>Account deletion unavailable</span>
                 </button>
             </form>
         </section>

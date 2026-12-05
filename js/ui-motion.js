@@ -149,13 +149,17 @@
       return;
     }
     window.gsap.killTweensOf(element);
-    window.gsap.from(element, {
-      y: 8,
-      opacity: 0,
-      duration: 0.24,
-      ease: 'power2.out',
-      clearProps: 'transform,opacity'
-    });
+    window.gsap.fromTo(
+      element,
+      { y: 8, opacity: 0 },
+      {
+        y: 0,
+        opacity: 1,
+        duration: 0.24,
+        ease: 'power2.out',
+        clearProps: 'transform,opacity'
+      }
+    );
   }
 
   /**
@@ -368,6 +372,71 @@
             '<0.06'
           );
         }
+      }
+
+      // 1d. Dashboard, Account Settings & Admin Console Entrance
+      if (document.body.classList.contains('dashboard-page')) {
+        const panelHero = document.querySelector('.dashboard-welcome, .panel-header');
+        const topCards = gsap.utils.toArray('.dashboard-profile-card, .settings-tabs');
+        const statCards = gsap.utils.toArray('.dashboard-stat-card');
+        const sections = gsap.utils.toArray('.dashboard-section, .panel-section').filter((el) => !el.hidden);
+
+        const dashTl = gsap.timeline({
+          defaults: { ease: 'power2.out' }
+        });
+
+        if (panelHero) {
+          dashTl.from(panelHero, {
+            y: 10,
+            opacity: 0,
+            duration: 0.34,
+            clearProps: 'transform,opacity'
+          });
+        }
+
+        if (topCards.length) {
+          dashTl.from(
+            topCards,
+            {
+              y: 8,
+              opacity: 0,
+              duration: 0.28,
+              stagger: 0.05,
+              clearProps: 'transform,opacity'
+            },
+            panelHero ? '<0.08' : 0
+          );
+        }
+
+        if (statCards.length) {
+          dashTl.from(
+            statCards,
+            {
+              y: 10,
+              opacity: 0,
+              duration: 0.3,
+              stagger: 0.045,
+              clearProps: 'transform,opacity'
+            },
+            '<0.06'
+          );
+        }
+
+        sections.forEach((section) => {
+          if (section.querySelector('.dashboard-stats') || section.hasAttribute('data-settings-panel')) return;
+          gsap.from(section, {
+            y: 12,
+            opacity: 0,
+            duration: 0.34,
+            ease: 'power2.out',
+            clearProps: 'transform,opacity',
+            scrollTrigger: {
+              trigger: section,
+              start: 'top 90%',
+              once: true
+            }
+          });
+        });
       }
 
       // 2. Storytelling & Section Reveals via ScrollTrigger

@@ -16,6 +16,10 @@
     <link rel="stylesheet" href="css/panel.css">
 
     <script src="js/config.js"></script>
+    <script src="js/vendor/lucide.min.js" defer></script>
+    <script src="js/vendor/gsap.min.js" defer></script>
+    <script src="js/vendor/ScrollTrigger.min.js" defer></script>
+    <script src="js/ui-motion.js" defer></script>
     <script src="js/auth.js" defer></script>
 </head>
 
@@ -38,11 +42,18 @@
         </a>
 
         <div class="topbar-right">
-            <a href="index.html" class="topbar-home">Home</a>
-            <a href="account-settings.html" class="topbar-home">Settings</a>
+            <a href="index.html" class="topbar-home">
+                <i data-lucide="home" class="icon icon-sm" aria-hidden="true"></i>
+                <span>Home</span>
+            </a>
+            <a href="account-settings.html" class="topbar-home">
+                <i data-lucide="settings" class="icon icon-sm" aria-hidden="true"></i>
+                <span>Settings</span>
+            </a>
 
             <button id="logout" class="btn btn-secondary btn-small" type="button">
-                Sign out
+                <i data-lucide="log-out" class="icon icon-sm" aria-hidden="true"></i>
+                <span>Sign out</span>
             </button>
         </div>
     </header>
@@ -81,11 +92,7 @@
         <!-- ACCOUNT INFORMATION -->
         <section class="dashboard-profile-card" aria-label="Account summary">
             <div class="profile-avatar" aria-hidden="true">
-                <svg class="icon icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
-                    stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="12" cy="8" r="4" />
-                    <path d="M5 20a7 7 0 0 1 14 0" />
-                </svg>
+                <i data-lucide="user" class="icon icon-lg"></i>
             </div>
 
             <div class="profile-information">
@@ -95,12 +102,8 @@
             </div>
 
             <a href="#profile-section" class="profile-link">
-                Account details
-                <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <line x1="5" y1="12" x2="19" y2="12" />
-                    <polyline points="12 5 19 12 12 19" />
-                </svg>
+                <span>Account details</span>
+                <i data-lucide="arrow-right" class="icon icon-sm" aria-hidden="true"></i>
             </a>
         </section>
 
@@ -118,11 +121,7 @@
             <div class="dashboard-stats">
                 <article class="dashboard-stat-card">
                     <div class="stat-icon donation-icon" aria-hidden="true">
-                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
-                            stroke-linecap="round" stroke-linejoin="round">
-                            <path
-                                d="M12 20.5s-7-4.5-7-10a4.2 4.2 0 0 1 7-3.1A4.2 4.2 0 0 1 19 10.5c0 5.5-7 10-7 10Z" />
-                        </svg>
+                        <i data-lucide="heart" class="icon"></i>
                     </div>
                     <div>
                         <span>Total donations</span>
@@ -133,13 +132,7 @@
 
                 <article class="dashboard-stat-card">
                     <div class="stat-icon request-icon" aria-hidden="true">
-                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
-                            stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" />
-                            <rect x="9" y="3" width="6" height="4" rx="1" />
-                            <path d="M9 12h6" />
-                            <path d="M9 16h4" />
-                        </svg>
+                        <i data-lucide="clipboard-list" class="icon"></i>
                     </div>
                     <div>
                         <span id="requests-stat-label">Total requests</span>
@@ -150,11 +143,7 @@
 
                 <article class="dashboard-stat-card">
                     <div class="stat-icon completed-icon" aria-hidden="true">
-                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                            stroke-linecap="round" stroke-linejoin="round">
-                            <circle cx="12" cy="12" r="9" />
-                            <polyline points="8.5 12.5 11 15 15.5 9.5" />
-                        </svg>
+                        <i data-lucide="check-circle-2" class="icon"></i>
                     </div>
                     <div>
                         <span id="completed-stat-label">Completed</span>
@@ -165,11 +154,7 @@
 
                 <article class="dashboard-stat-card">
                     <div class="stat-icon pending-icon" aria-hidden="true">
-                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
-                            stroke-linecap="round" stroke-linejoin="round">
-                            <circle cx="12" cy="12" r="9" />
-                            <polyline points="12 7 12 12 15.5 14" />
-                        </svg>
+                        <i data-lucide="clock" class="icon"></i>
                     </div>
                     <div>
                         <span id="pending-stat-label">Pending</span>
@@ -189,10 +174,7 @@
                 </div>
 
                 <span class="section-icon" aria-hidden="true">
-                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
-                        stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M12 2.5C12 2.5 5 10.2 5 14.8a7 7 0 0 0 14 0C19 10.2 12 2.5 12 2.5Z" />
-                    </svg>
+                    <i data-lucide="droplet" class="icon"></i>
                 </span>
             </div>
 
@@ -223,11 +205,7 @@
                 </div>
 
                 <span class="section-icon" aria-hidden="true">
-                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                        stroke-linecap="round" stroke-linejoin="round">
-                        <line x1="12" y1="5" x2="12" y2="19" />
-                        <line x1="5" y1="12" x2="19" y2="12" />
-                    </svg>
+                    <i data-lucide="plus-circle" class="icon"></i>
                 </span>
             </div>
 
@@ -273,12 +251,8 @@
                 </div>
 
                 <button class="btn btn-primary dashboard-submit" type="submit">
-                    Send blood request
-                    <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <line x1="5" y1="12" x2="19" y2="12" />
-                        <polyline points="12 5 19 12 12 19" />
-                    </svg>
+                    <span>Send blood request</span>
+                    <i data-lucide="send" class="icon icon-sm" aria-hidden="true"></i>
                 </button>
             </form>
         </section>
@@ -295,7 +269,7 @@
             </div>
 
             <div id="request-list" class="dashboard-request-list">
-                <p class="muted">Loading requests...</p>
+                <p class="dashboard-loading-state">Loading requests...</p>
             </div>
         </section>
 
@@ -310,11 +284,7 @@
 
             <div id="donation-history" class="dashboard-empty-state">
                 <div class="empty-icon" aria-hidden="true">
-                    <svg class="icon icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                        stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                        <path
-                            d="M12 20.5s-7-4.5-7-10a4.2 4.2 0 0 1 7-3.1A4.2 4.2 0 0 1 19 10.5c0 5.5-7 10-7 10Z" />
-                    </svg>
+                    <i data-lucide="heart-handshake" class="icon icon-lg"></i>
                 </div>
 
                 <h3>Donation records will appear here</h3>
@@ -340,11 +310,7 @@
                 <div class="profile-photo-preview">
                     <img id="profile-photo-preview" src="" alt="Profile photo" hidden>
                     <span id="profile-photo-placeholder" aria-hidden="true">
-                        <svg class="icon icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                            stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                            <circle cx="12" cy="8" r="4" />
-                            <path d="M5 20a7 7 0 0 1 14 0" />
-                        </svg>
+                        <i data-lucide="user" class="icon icon-lg"></i>
                     </span>
                 </div>
 
@@ -357,11 +323,13 @@
 
                     <div class="profile-photo-actions">
                         <button type="button" id="upload-profile-photo" class="btn btn-primary">
-                            Upload photo
+                            <i data-lucide="upload" class="icon icon-sm" aria-hidden="true"></i>
+                            <span>Upload photo</span>
                         </button>
 
                         <button type="button" id="remove-profile-photo" class="btn btn-secondary">
-                            Remove photo
+                            <i data-lucide="trash-2" class="icon icon-sm" aria-hidden="true"></i>
+                            <span>Remove photo</span>
                         </button>
                     </div>
 
