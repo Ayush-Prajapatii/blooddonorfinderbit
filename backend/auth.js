@@ -7,6 +7,19 @@ const { OAuth2Client } = require('google-auth-library');
 const { Pool } = require('pg');
 const crypto = require('crypto');
 const { isEmailConfigured, sendEmail } = require('./mailer');
+const {
+  buildPasswordChangedEmail,
+  buildPasswordResetEmail,
+  buildVerificationOtpEmail,
+  buildWelcomeEmail
+} = require('./email-templates');
+
+function sendEmailNonBlocking(payload, logTag) {
+  if (!isEmailConfigured() || !payload || !payload.to) return;
+  void sendEmail(payload).catch((err) => {
+    console.error(logTag, err && err.message ? err.message : 'Email delivery failed');
+  });
+}
 
 const router = express.Router();
 
@@ -89,26 +102,15 @@ async function sendEmailVerificationOtp(user) {
     [user.id, otpHash]
   );
 
+  const template = buildVerificationOtpEmail({
+    name: user.name,
+    otp,
+    expiresMinutes: 5
+  });
+
   await sendEmail({
     to: user.email,
-    subject: 'Verify your Blood Donor Finder account',
-    text:
-      `Hello ${user.name},\n\n` +
-      `Your email verification code is: ${otp}\n\n` +
-      `This code expires in 5 minutes. Do not share it with anyone.\n\n` +
-      `If you did not create this account, you can ignore this email.`,
-    html: `
-      <div style="font-family:Arial,sans-serif;max-width:500px;margin:auto;padding:24px;">
-        <h2>Verify your email</h2>
-        <p>Hello ${String(user.name).replace(/[&<>"']/g, '')},</p>
-        <p>Use this code to verify your Blood Donor Finder account:</p>
-        <div style="font-size:32px;font-weight:bold;letter-spacing:8px;padding:16px;background:#f4f4f4;text-align:center;">
-          ${otp}
-        </div>
-        <p>This code expires in <strong>5 minutes</strong>.</p>
-        <p>Please do not share this code with anyone.</p>
-      </div>
-    `
+    ...template
   });
 }
 
@@ -591,6 +593,18 @@ router.post('/verify-email', async (req, res) => {
 
     issue(res, verifiedUser);
 
+    sendEmailNonBlocking(
+      {
+        to: verifiedUser.email,
+        ...buildWelcomeEmail({
+          name: verifiedUser.name,
+          role: verifiedUser.role,
+          bloodGroup: verifiedUser.blood_group
+        })
+      },
+      '[WELCOME EMAIL]'
+    );
+
     return res.json({
       success: true,
       message: 'Email verified successfully.',
@@ -842,24 +856,15 @@ router.post('/forgot-password', loginLimit, async (req, res) => {
     const resetUrl =
       `${base}/reset-password.html?token=${encodeURIComponent(rawToken)}`;
 
+    const template = buildPasswordResetEmail({
+      resetUrl,
+      expiresMinutes: 30
+    });
+
     await sendEmail({
       fromName: 'Blood Donor Finder',
       to: email,
-      subject: 'Reset your Blood Donor Finder password',
-
-      text:
-        `We received a request to reset your password.
-Open this link within 30 minutes:
-
-${resetUrl}
-
-If you did not request this, ignore this email.`,
-
-      html:
-        `<p>We received a request to reset your password.</p>
-         <p><a href="${resetUrl}">Reset password</a></p>
-         <p>This link expires in 30 minutes and can only be used once.</p>
-         <p>If you did not request this, ignore this email.</p>`
+      ...template
     });
 
     return res.json({
@@ -919,6 +924,7 @@ router.post('/reset-password', loginLimit, async (req, res) => {
 
     const passwordHash = await bcrypt.hash(password, 12);
     const client = await pool.connect();
+    let updatedUser = null;
 
     try {
       await client.query('BEGIN');
@@ -934,12 +940,14 @@ router.post('/reset-password', loginLimit, async (req, res) => {
         throw new Error('RESET_TOKEN_USED');
       }
 
-      await client.query(
+      const updatedResult = await client.query(
         `UPDATE users
          SET password_hash=$1, updated_at=NOW()
-         WHERE id=$2 AND is_active=TRUE`,
+         WHERE id=$2 AND is_active=TRUE
+         RETURNING id, name, email`,
         [passwordHash, locked.rows[0].user_id]
       );
+      updatedUser = updatedResult.rows[0] || null;
 
       await client.query(
         'DELETE FROM password_reset_tokens WHERE user_id=$1',
@@ -954,6 +962,16 @@ router.post('/reset-password', loginLimit, async (req, res) => {
 
     } finally {
       client.release();
+    }
+
+    if (updatedUser) {
+      sendEmailNonBlocking(
+        {
+          to: updatedUser.email,
+          ...buildPasswordChangedEmail({ name: updatedUser.name })
+        },
+        '[PASSWORD CHANGED EMAIL]'
+      );
     }
 
     return res.json({
@@ -1762,17 +1780,14 @@ router.post('/forgot-password', loginLimit, async (req, res) => {
       `${frontend}/reset-password.html?token=${encodeURIComponent(token)}`;
 
     // Send reset email
+    const resetTemplate = buildPasswordResetEmail({
+      resetUrl: resetLink,
+      expiresMinutes: 30
+    });
+
     await sendEmail({
       to: email,
-      subject: 'Blood Donor Finder - Password Reset',
-
-      text: `We received a request to reset your password.
-
-Open this link within 30 minutes:
-
-${resetLink}
-
-If you did not request this, ignore this email.`
+      ...resetTemplate
     });
 
     return res.json({
@@ -1846,12 +1861,14 @@ router.post('/reset-password', loginLimit, async (req, res) => {
 
       const passwordHash = await bcrypt.hash(password, 12);
 
-      await client.query(
+      const updatedResult = await client.query(
         `UPDATE users
          SET password_hash=$1, updated_at=NOW()
-         WHERE id=$2 AND is_active=TRUE`,
+         WHERE id=$2 AND is_active=TRUE
+         RETURNING id, name, email`,
         [passwordHash, found.rows[0].user_id]
       );
+      const updatedUser = updatedResult.rows[0] || null;
 
       // Delete token after successful reset
       await client.query(
@@ -1860,6 +1877,16 @@ router.post('/reset-password', loginLimit, async (req, res) => {
       );
 
       await client.query('COMMIT');
+
+      if (updatedUser) {
+        sendEmailNonBlocking(
+          {
+            to: updatedUser.email,
+            ...buildPasswordChangedEmail({ name: updatedUser.name })
+          },
+          '[PASSWORD CHANGED EMAIL]'
+        );
+      }
 
       return res.json({
         success: true,

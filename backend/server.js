@@ -12,6 +12,12 @@ const {
   isEmailConfigured,
   sendEmail
 } = require("./mailer");
+const {
+  buildContactRequestEmail,
+  buildDonorRegistrationEmail,
+  buildEmergencyAlertEmail,
+  buildTestEmail
+} = require("./email-templates");
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
@@ -440,19 +446,10 @@ app.post("/api/donors", rateLimit({ windowMs: 60 * 60 * 1000, max: 5, keyPrefix:
 
     let welcomeEmailSent = false;
     if (donor.email) {
+      const template = buildDonorRegistrationEmail(donor);
       const result = await sendEmailSafely({
         to: donor.email,
-        subject: "Blood Donor Finder — Registration received",
-        text: [
-          `Hello ${donor.name},`,
-          "",
-          "Your donor registration has been received successfully.",
-          "Thank you for being willing to help people who may need blood.",
-          "",
-          "This platform does not determine medical eligibility. Please follow screening and advice from a qualified healthcare professional.",
-          "",
-          "— Blood Donor Finder Team"
-        ].join("\n")
+        ...template
       });
       welcomeEmailSent = result.sent;
     }
@@ -533,20 +530,16 @@ app.post("/api/contact-requests", rateLimit({ windowMs: 60 * 60 * 1000, max: 5, 
       Status: "Sent",
       CreatedAt: createdAt
     });
+    const contactTemplate = buildContactRequestEmail({
+      donorName: cleanText(donor.Name || "Donor", 80),
+      requesterName: request.requesterName,
+      requesterPhone: request.requesterPhone,
+      requesterEmail: request.requesterEmail,
+      message: request.message
+    });
     const mail = await sendEmailSafely({
       to: donorEmail,
-      subject: "Blood Donor Finder — someone requested to contact you",
-      text: [
-        `Hello ${cleanText(donor.Name || "Donor", 80)},`, "",
-        "Someone found your donor listing and requested to contact you.", "",
-        `Requester: ${request.requesterName}`,
-        `Phone: ${request.requesterPhone}`,
-        `Email: ${request.requesterEmail}`,
-        request.message ? `Message: ${request.message}` : "",
-        "",
-        "You can decide whether to contact them. Your phone number has not been shared publicly.",
-        "If you no longer want contact requests, update your contact-request consent on the website."
-      ].filter(Boolean).join("\n")
+      ...contactTemplate
     });
     if (!mail.sent) {
       return res.status(502).json({ success: false, saved: true, error: "Request was saved, but the donor notification email could not be sent." });
@@ -692,25 +685,18 @@ app.post("/api/emergency-requests", rateLimit({ windowMs: 60 * 60 * 1000, max: 5
     let alertsSent = 0;
     let alertsFailed = 0;
     for (const donor of uniqueDonors) {
+      const alertTemplate = buildEmergencyAlertEmail({
+        donorName: donor.Name || "Donor",
+        bloodGroup: request.bloodGroup,
+        location: request.location,
+        district: request.district,
+        state: request.state,
+        phone: request.phone,
+        message: request.message
+      });
       const result = await sendEmailSafely({
         to: donor.Email,
-        subject: `Emergency blood request: ${request.bloodGroup}`,
-        text: [
-          `Hello ${donor.Name || "Donor"},`,
-          "",
-          "A new emergency request matches your registered blood group and location.",
-          `Blood group needed: ${request.bloodGroup}`,
-          `Location: ${request.location}`,
-          request.district ? `District: ${request.district}` : "",
-          request.state ? `State: ${request.state}` : "",
-          `Contact number: ${request.phone}`,
-          request.message ? `Additional details: ${request.message}` : "",
-          "",
-          "Please contact the requester only if you are willing and available.",
-          "Medical eligibility and compatibility must be confirmed by qualified healthcare professionals.",
-          "",
-          "You received this email because you consented to emergency donor alerts. Use the website's consent withdrawal option to stop future alerts."
-        ].filter(Boolean).join("\n")
+        ...alertTemplate
       });
       if (result.sent) alertsSent += 1;
       else alertsFailed += 1;
@@ -772,10 +758,11 @@ app.post("/api/test-email", rateLimit({ windowMs: 15 * 60 * 1000, max: 3, keyPre
     });
   }
 
+  const providerLabel = hasBrevoConfig() ? "Brevo HTTPS API" : "Gmail SMTP";
+  const testTemplate = buildTestEmail({ providerLabel });
   const result = await sendEmailSafely({
     to: recipient,
-    subject: "Blood Donor Finder — Email delivery test",
-    text: "Success! Your Blood Donor Finder backend sent this test email."
+    ...testTemplate
   });
 
   if (!result.sent) {
