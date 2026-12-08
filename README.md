@@ -25,6 +25,7 @@ This is a coordination platform, not a medical service. It does not determine do
 
 ```text
 .
+.
 ├── index.html
 ├── find-donor.html
 ├── register.html
@@ -32,23 +33,41 @@ This is a coordination platform, not a medical service. It does not determine do
 ├── about.html
 ├── login.html
 ├── register-account.html
+├── forgot-password.html
+├── reset-password.html
 ├── dashboard.html
+├── account-settings.html
 ├── admin-login.html
 ├── admin.html
+├── netlify.toml
+├── .gitignore
+├── README.md
+├── REPAIR_NOTES.md
+├── Code.gs
+├── appsscript.json
 ├── css/
 │   ├── style.css
 │   └── panel.css
 ├── js/
 │   ├── config.js
 │   ├── script.js
-│   └── auth.js
+│   ├── auth.js
+│   ├── ui-motion.js
+│   └── vendor/
+│       ├── gsap.min.js
+│       ├── ScrollTrigger.min.js
+│       ├── lucide.min.js
+│       ├── LICENSE.gsap
+│       └── LICENSE.lucide
 └── backend/
     ├── server.js
     ├── auth.js
+    ├── mailer.js
+    ├── email-templates.js
     ├── schema.sql
     ├── create-admin.js
     ├── package.json
-    └── .env.example
+    └── package-lock.json
 ```
 
 Set `FRONTEND_URL=http://localhost:5500` in `backend/.env` for local password-reset links; update it to the deployed frontend origin after deployment. The reset endpoint creates its token table automatically, and the matching table is also included in `backend/schema.sql`.
